@@ -30,7 +30,8 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 | id | uuid | |
 | etablissement_id | uuid | une carte appartient à une cuisine |
 | type | texte libre | ex. « Carte », « Menu du jour », « Menu groupe », « Menu dégustation » |
-| rythme | enum | `date` (une date ou une période choisie au calendrier : du … au …), `service` (midi / soir), `jour`, `semaine`, `mois`, `saison`, `evenement`, `sans_date` |
+| service | enum | `dejeuner`, `diner`, `dejeuner_et_diner` ; affiché sous le titre et dans le message envoyé |
+| rythme | enum | `date` (une date ou une période choisie au calendrier : du … au …), `jour`, `semaine`, `mois`, `saison`, `evenement`, `sans_date` |
 | titre | texte | rempli automatiquement à partir des dates : « Du 21 au 26 déc. », « Le 12 déc. » ; modifiable (« Le 12 déc. · Menu groupe TLB ») |
 | date_debut / date_fin | date, nullable | vides si rythme `sans_date` ; `service` : date + midi/soir |
 | sections | liste ordonnée {nom, ordre, choix_client, nb_a_choisir?} | **sections libres** créées, renommées, réordonnées, supprimées par le chef ; `choix_client` = `au_choix` (le client choisit parmi les plats) ou `impose` (plat unique servi à tous) ; `nb_a_choisir` optionnel (ex. « 2 entrées au choix parmi 4 ») |
@@ -93,7 +94,9 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 
 ## 6. Liberté du chef : rythme, composition, choix du client, prix
 
-**Rythme** : à une date précise ou une période choisie au calendrier (du … au …), au service (midi / soir), au jour, à la semaine, au mois, à la saison, pour un événement, ou sans date (carte permanente). L'archivage suit le rythme choisi.
+**Rythme** : à une date précise ou une période choisie au calendrier (du … au …), au jour, à la semaine, au mois, à la saison, pour un événement, ou sans date (carte permanente). L'archivage suit le rythme choisi.
+
+**Service** : déjeuner, dîner, ou les deux. Une même période peut avoir une carte du déjeuner et une carte du dîner différentes.
 
 **Composition** : sections libres. Exemples à supporter : Entrées / Plats / Desserts ; Entrée / Plat / Fromage / Dessert ; « À partager », « Pour 2 », « Le marché du jour » ; menu dégustation en 6 temps imposés ; menu unique sans choix.
 
@@ -124,7 +127,7 @@ Après chaque dictée : récapitulatif à l'écran, plats ajoutés en état « �
 La salle n'a pas de compte BalaBala pour l'instant.
 
 **V1 (à faire maintenant)** — bouton « Envoyer à l'équipe » qui ouvre une feuille avec :
-- l'aperçu du message, formaté pour WhatsApp (gras `*…*`, italique `_…_`, une ligne ⚠️ allergènes sous chaque plat) ;
+- l'aperçu du message, avec **le prix des formules tout en haut**, juste sous le titre et le service, puis les plats, formaté pour WhatsApp (gras `*…*`, italique `_…_`, une ligne ⚠️ allergènes sous chaque plat) ;
 - **Partager sur WhatsApp** : feuille de partage native du téléphone, ou lien `https://wa.me/?text=…`. L'utilisateur choisit le groupe ;
 - **Copier le texte** ;
 - **PDF salle** : la carte + un tableau plats × 14 allergènes, à imprimer ou à afficher en salle.

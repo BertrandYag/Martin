@@ -269,6 +269,8 @@
     <div class="hint">Rythme</div>
     <div class="seg" id="seg-rythme"></div>
     <div class="ed-row hidden" id="ed-dates"><input type="date" class="ed-in" id="ed-du" onchange="setDates()"><span style="color:var(--muted);font-weight:600">au</span><input type="date" class="ed-in" id="ed-au" onchange="setDates()"></div>
+    <div class="hint">Service</div>
+    <div class="seg" id="seg-service"></div>
     <div class="hint">Sections et choix du client</div>
     <div id="ed-sections"></div>
     <button class="ed-add" onclick="addSectionRow()">+ Ajouter une section</button>
@@ -294,7 +296,9 @@ const ALL = [
 ];
 const AN = Object.fromEntries(ALL);
 const COLORS = ['#6a1b9a','#ef6c00','#1976d2','#2e7d32','#c2185b','#00838f','#6d4c41'];
-const RYTHMES = ['Date','Service','Jour','Semaine','Mois','Saison','Événement','Sans date'];
+const SERVICES = ['Déjeuner','Dîner','Déjeuner et dîner'];
+function svc(c){return c.service||'Déjeuner et dîner';}
+const RYTHMES = ['Date','Jour','Semaine','Mois','Saison','Événement','Sans date'];
 const PRIX = [['plat','Prix par plat'],['menu','Prix du menu'],['both','Les deux'],['none','Sans prix']];
 
 function d(section,nom,desc,prix,all,src,ok,by){return {section,nom,desc,prix,all,src,ok,by:by||'Martin'};}
@@ -321,7 +325,7 @@ const CARTES = [
     d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
     d('Desserts','Riz au lait','caramel au beurre salé','8 €',['lait'],'fiche',true)
    ]},
-  {titre:'Le 12 déc. · Menu groupe TLB', periode:'Samedi 12 décembre, 40 couverts', type:'Menu événement', mois:'Décembre 2026', prix:'menu',
+  {titre:'Le 12 déc. · Menu groupe TLB', periode:'Samedi 12 décembre, 40 couverts', type:'Menu événement', service:'Dîner', mois:'Décembre 2026', prix:'menu',
    formules:[['Menu complet','48 €']],
    plats:[
     d('Entrées','Saint-Jacques snackées','beurre d\'agrumes','',['mollusques','lait'],'fiche',true),
@@ -340,7 +344,7 @@ const CARTES = [
     d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
     d('Desserts','Poire pochée','sabayon','8 €',['oeufs','sulfites'],'fiche',true)
    ]},
-  {titre:'Le 18 nov. · Menu du jour', periode:'Mercredi 18 novembre, midi', type:'Menu du jour', mois:'Novembre 2026', prix:'menu',
+  {titre:'Le 18 nov. · Menu du jour', periode:'Mercredi 18 novembre', type:'Menu du jour', service:'Déjeuner', mois:'Novembre 2026', prix:'menu',
    formules:[['Entrée + Plat + Dessert','19,50 €']],
    plats:[
     d('Entrées','Soupe de légumes','','',['celeri'],'fiche',true),
@@ -375,7 +379,7 @@ CARTES.forEach(c=>{
 const STORE='balabala-carte-en-cours-v1';
 function blankCarte(){
   return {titre:'Du 21 au 26 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte', mois:'Décembre 2026', prix:'plat',
-    rythme:'Date', du:'2026-12-21', au:'2026-12-26', formules:[], plats:[],
+    service:'Déjeuner et dîner', rythme:'Date', du:'2026-12-21', au:'2026-12-26', formules:[], plats:[],
     sections:[{n:'Entrées',choix:'choix'},{n:'Plats',choix:'choix'},{n:'Desserts',choix:'choix'}]};
 }
 CARTES[0]=blankCarte();
@@ -391,7 +395,7 @@ function resetCarte(){
 const KW=[
  ['gluten',/farine|p[âa]te|pain|brioch|cro[ûu]t|tarte|biscuit|sabl[ée]|feuillet|bl[ée]|seigle|orge|chapelure|panure|panko|g[âa]teau|cr[êe]pe|gaufre|pithivier|quiche|tourte|cake|financier|madeleine|nouille|raviol|gnocchi|semoule|couscous|boulgour|seitan|bi[èe]re/],
  ['crustaces',/crevette|homard|langoust|crabe|[ée]crevisse|gambas|tourteau|araign[ée]e/],
- ['oeufs',/[œo]e?uf|mayo|meringu|sabayon|hollandaise|b[ée]arnaise|aïoli|aioli|mimosa|cr[èe]me br[ûu]l|flan|clafoutis|mousse au chocolat|g[ée]noise|brioch|p[âa]te fra[îi]che/],
+ ['oeufs',/(^|[\s,'’(\-])(œ|oe)ufs?|mayo|meringu|sabayon|hollandaise|b[ée]arnaise|aïoli|aioli|mimosa|cr[èe]me br[ûu]l|flan|clafoutis|mousse au chocolat|g[ée]noise|brioch|p[âa]te fra[îi]che/],
  ['poissons',/poisson|merlu|cabillaud|lieu|bar\b|dorade|daurade|saumon|thon|truite|sole|turbot|maquereau|sardine|anchois|hareng|s[ée]riole|lotte|rouget|colin|haddock|morue|brandade|bonite|[ée]glefin|esp[aa]don|sandre|brochet|anguille|caviar|bottarga|poutargue/],
  ['arachides',/arachide|cacahu[èe]te|peanut/],
  ['soja',/soja|tofu|miso|edamame|tamari|shoyu|tempeh/],
@@ -422,7 +426,7 @@ function renderHeader(){
   if(cur===0) save();
   document.getElementById('ctitle').textContent = c.titre;
   const sub = document.getElementById('csub');
-  sub.textContent = cur===0 ? 'En cours' : 'Archivée · '+c.type;
+  sub.textContent = (cur===0 ? 'En cours' : 'Archivée · '+c.type)+' · '+svc(c);
   sub.classList.toggle('arch', cur!==0);
   document.getElementById('prev').disabled = cur===CARTES.length-1;
   document.getElementById('next').disabled = cur===0;
@@ -621,7 +625,10 @@ function dictate(){
 /* envoi */
 function buildText(){
   const c=carte();
-  let t='*'+c.type.toUpperCase()+'*\n_'+c.periode+'_\n';
+  let t='*'+c.type.toUpperCase()+' · '+svc(c).toUpperCase()+'*\n_'+c.periode+'_\n';
+  if(showMenu()){
+    t+='\n'+c.formules.map(f=>'*'+f[0]+' : '+f[1]+'*').join('\n')+'\n';
+  }
   c.sections.forEach(s=>{
     const sec=s.n;
     const list=c.plats.filter(p=>p.section===sec);
@@ -632,9 +639,6 @@ function buildText(){
       t+='   ⚠️ '+(p.all.length?p.all.map(k=>AN[k]).join(', '):'aucun allergène')+'\n';
     });
   });
-  if(showMenu()){
-    t+='\n*FORMULES*\n'+c.formules.map(f=>f[0]+' : '+f[1]).join('\n')+'\n';
-  }
   t+='\n_Envoyé depuis BalaBala_';
   return t;
 }
@@ -710,6 +714,7 @@ function renderSettings(){
   const c=carte(), ro=!editable();
   const dis=ro?' disabled':'';
   const ti=document.getElementById('ed-titre');ti.value=c.titre;ti.disabled=ro;
+  document.getElementById('seg-service').innerHTML=SERVICES.map(t=>'<button class="pill'+(svc(c)===t?' active':'')+'"'+dis+' onclick="carte().service=\''+t+'\';renderSettings();renderHeader()">'+t+'</button>').join('');
   document.getElementById('seg-rythme').innerHTML=RYTHMES.map(t=>'<button class="pill'+(c.rythme===t?' active':'')+'"'+dis+' onclick="carte().rythme=\''+t+'\';renderSettings()">'+t+'</button>').join('');
   document.getElementById('ed-dates').classList.toggle('hidden', c.rythme!=='Date');
   document.getElementById('ed-du').value=c.du||'';document.getElementById('ed-au').value=c.au||'';
