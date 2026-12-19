@@ -47,9 +47,28 @@ Le Pense-bête est le **carnet pro de la cuisine et du restaurant** : on note, *
 - V2 : **notification push** à l'heure du rappel (ex. 9 h, réglable), et rappel vocal à l'ouverture de l'appli (« Martin, n'oublie pas : rappeler le plombier avant lundi »).
 - Lien futur avec **Contacts** : si le texte cite un contact (« plombier », « Racé »), proposer le bouton Appeler / Écrire directement dans le pense-bête.
 
+## 5 bis. Notifications
+
+Principe : **le jour où il faut appeler, bam, une notification**.
+
+**À chaque note ajoutée, BalaBala demande : « 🔔 On te le rappelle ? Oui / Non »**, avec le moment prévu (ex. « la veille (22/03) à 9h »).
+- **Oui** : notification programmée (la veille pour « avant le … », le jour même pour « le … » ; une note sans date est rappelée demain).
+- **Non** : la note est gardée, sans notification.
+- Modifiable ensuite sous la flèche : Le jour même / La veille / 1 semaine avant / Pas de rappel. Une cloche 🔔 sur la ligne indique qu'une notification est prévue.
+- À la voix, la question peut être posée et répondue à la voix (« oui » / « non »).
+
+La notification (push sur le téléphone, via APNs / FCM) :
+- arrive à **l'heure du rappel** réglée par le chef (9 h par défaut) ;
+- texte : « N'oublie pas : Rappeler le plombier — avant demain » ou « En retard : … » ;
+- **actions directes** : **Fait** (coche la note), **Demain** (reporte), **Ouvrir**.
+
+Réglages (cloche en haut à droite de la rubrique, avec un badge du nombre de choses à faire) : rappels oui / non et heure ; **résumé du matin** (une notification avec tout ce qui est à faire dans la journée, 10 h par défaut) ; **notes de l'équipe** ; **relance des retards** chaque jour.
+
+Le prototype simule la notification par une bannière en haut de l'écran : une page web ne peut pas envoyer de vraies notifications.
+
 ## 6. Données
 
-`pense_bete` : id, etablissement_id, texte, type (`le` / `avant` / `sans_date`), date, rappel (`jour` / `veille` / `semaine`), visibilite (`moi` / `equipe`), cree_par, cree_le, fait (bool), fait_par, fait_le.
+`pense_bete` : id, etablissement_id, texte, type (`le` / `avant` / `sans_date`), date, rappel (`jour` / `veille` / `semaine` / `aucun`), visibilite (`moi` / `equipe`), cree_par, cree_le, fait (bool), fait_par, fait_le.
 
 - `moi` : visible seulement par son auteur ; `equipe` : visible par toute la brigade, et chacun peut le cocher.
 
@@ -59,5 +78,6 @@ Le Pense-bête est le **carnet pro de la cuisine et du restaurant** : on note, *
 - [ ] Groupes En retard / Aujourd'hui / Bientôt / Plus tard / Sans date.
 - [ ] Cocher = fait, avec historique ; décocher possible.
 - [ ] Détail modifiable (texte, date, rappel, visibilité), suppression.
+- [ ] Question « On te le rappelle ? Oui / Non » à chaque ajout, notification push à l'heure réglée avec actions Fait / Demain / Ouvrir.
 - [ ] Carte « À ne pas oublier » sur le tableau de bord.
 - [ ] DA identique aux autres rubriques.

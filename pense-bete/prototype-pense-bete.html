@@ -172,7 +172,7 @@
   .pill.big{font-size:14px;padding:9px 12px;}
   .row .meta{margin-top:1px;font-size:13px;}
   .meta.late{color:var(--red);}
-  .meta.soon{color:var(--orange);}
+  .meta.m-soon{color:var(--orange);}
   .meta.ok{color:var(--green-dark-txt);}
   .circle.late{border-color:var(--red);}
   .row.done .name{color:var(--muted);text-decoration:line-through;}
@@ -191,11 +191,42 @@
   .drow .w{font-size:12.5px;font-weight:600;color:var(--muted);flex-shrink:0;}
   .dash-ghost{opacity:.55;}
   .dash-ghost .bar{height:12px;border-radius:6px;background:#ebeaf0;margin:8px 0;}
+  .bell-badge{position:absolute;top:0;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+  .notif{position:absolute;left:10px;right:10px;top:10px;z-index:40;background:rgba(250,250,252,.97);border-radius:22px;padding:12px 14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .35s ease;}
+  .notif.show{transform:translateY(0);}
+  .notif-top{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+  .notif-app{width:22px;height:22px;border-radius:6px;background:var(--green);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .notif-t{font-size:15px;font-weight:700;}
+  .notif-x{font-size:14px;font-weight:500;color:var(--ink);margin-top:1px;}
+  .notif-act{display:flex;gap:8px;margin-top:10px;}
+  .notif-act button{flex:1;border:none;border-radius:12px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;background:#ebeaf0;color:var(--ink);}
+  .notif-act button.ok{background:var(--green);color:#fff;}
+  .overlay{position:absolute;inset:0;background:rgba(20,20,25,.35);display:none;z-index:20;}
+  .overlay.open{display:block;}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px 26px;max-height:88%;overflow-y:auto;transform:translateY(100%);transition:transform .25s ease;z-index:21;}
+  .sheet.open{transform:translateY(0);}
+  .grab{width:42px;height:5px;border-radius:3px;background:#cfced6;margin:0 auto 14px;}
+  .sheet h2{font-size:21px;font-weight:700;margin:0 0 12px;}
+  .set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .set .lbl{flex:1;font-size:15px;font-weight:600;}
+  .set .lbl small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);}
+  .sw{width:50px;height:30px;border-radius:15px;background:#d6d5dd;border:none;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .sw.on{background:var(--green-ok);}
+  .sw.on::after{left:23px;}
+  .set input[type=time]{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font-family:inherit;font-size:15px;background:#fff;}
+  .ask{position:absolute;left:12px;right:12px;bottom:96px;z-index:15;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 14px 30px -14px rgba(0,0,0,.3);}
+  .ask-q{font-size:16px;font-weight:700;}
+  .ask-s{font-size:13px;font-weight:500;color:var(--muted);margin-top:2px;}
+  .ask-b{display:flex;gap:10px;margin-top:12px;}
+  .ask-b button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink);}
+  .ask-b button.ok{background:var(--green);border-color:var(--green);color:#fff;}
 </style>
 </head>
 <body>
 <svg style="display:none">
   <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5z"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 5 8 12 15 19"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 5 16 12 9 19"/></symbol>
@@ -218,7 +249,7 @@
   <div class="top">
     <button aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
     <h1>Pense-bête</h1>
-    <button aria-label="Profil"><svg class="icon"><use href="#i-user"/></svg></button>
+    <button aria-label="Notifications" onclick="openNotif()" style="position:relative"><svg class="icon"><use href="#i-bell"/></svg><span class="bell-badge hidden" id="bell-badge"></span></button>
   </div>
   <div class="datebar">
     <div class="center">
@@ -243,7 +274,30 @@
     <button class="roundbtn mic" id="mic" onclick="dictate()" aria-label="Dicter"><svg class="icon"><use href="#i-mic"/></svg></button>
     <button class="roundbtn plus" onclick="addTyped()" aria-label="Ajouter"><svg class="icon"><use href="#i-plus"/></svg></button>
   </div>
+  <div class="ask hidden" id="ask">
+    <div class="ask-q">🔔 On te le rappelle ?</div>
+    <div class="ask-s" id="ask-s"></div>
+    <div class="ask-b"><button class="ok" onclick="answerAsk(true)">Oui</button><button onclick="answerAsk(false)">Non</button></div>
+  </div>
   <div class="toast" id="toast"></div>
+  <div class="notif" id="notif">
+    <div class="notif-top"><span class="notif-app">B</span>BALABALA · maintenant</div>
+    <div class="notif-t" id="notif-t"></div>
+    <div class="notif-x" id="notif-x"></div>
+    <div class="notif-act"><button class="ok" id="notif-done">Fait</button><button id="notif-snooze">Demain</button><button id="notif-close">Ouvrir</button></div>
+  </div>
+  <div class="overlay" id="overlay" onclick="closeNotif()"></div>
+  <div class="sheet" id="sheet-notif">
+    <div class="grab"></div>
+    <h2>Notifications</h2>
+    <div class="set"><div class="lbl">Rappels des pense-bêtes<small>Une notification le jour du rappel</small></div><button class="sw" id="sw-rappel" onclick="toggleSet('rappel')"></button></div>
+    <div class="set"><div class="lbl">Heure du rappel</div><input type="time" id="t-rappel" onchange="setTime('hRappel',this.value)"></div>
+    <div class="set"><div class="lbl">Résumé du matin<small>Tout ce qui est à faire dans la journée</small></div><button class="sw" id="sw-resume" onclick="toggleSet('resume')"></button></div>
+    <div class="set"><div class="lbl">Heure du résumé</div><input type="time" id="t-resume" onchange="setTime('hResume',this.value)"></div>
+    <div class="set"><div class="lbl">Notes de l'équipe<small>Être prévenu quand on m'ajoute une note partagée</small></div><button class="sw" id="sw-equipe" onclick="toggleSet('equipe')"></button></div>
+    <div class="set" style="border:none"><div class="lbl">En retard<small>Relancer chaque jour tant que ce n'est pas fait</small></div><button class="sw" id="sw-retard" onclick="toggleSet('retard')"></button></div>
+    <button class="cta" style="margin-top:14px" onclick="testNotif()">Tester une notification</button>
+  </div>
 </div>
 
 <script>
@@ -251,7 +305,7 @@
 /* ---------- DONNÉES ---------- */
 const KEY='balabala-pense-bete-v1';
 const CATS=['Technique','Fournisseur','Administratif','Équipe','Salle','Autre'];
-const RAPPELS=[['jour','Le jour même'],['veille','La veille'],['semaine','1 semaine avant']];
+const RAPPELS=[['jour','Le jour même'],['veille','La veille'],['semaine','1 semaine avant'],['none','Pas de rappel']];
 let notes=[];
 try{notes=JSON.parse(localStorage.getItem(KEY)||'[]')||[];notes.forEach(n=>n._open=false);}catch(e){notes=[];}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(notes));}catch(e){}}
@@ -272,7 +326,7 @@ function status(n){
   if(!n.date) return 'nodate';
   if(n.date<TODAY) return 'late';
   if(n.date===TODAY) return 'today';
-  if(rappelDate(n)<=TODAY) return 'soon';
+  if(n.rappel!=='none'&&rappelDate(n)<=TODAY) return 'soon';
   return 'later';
 }
 function whenTxt(n){
@@ -320,8 +374,8 @@ function understand(raw){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function row(n){
   const st=status(n), i=notes.indexOf(n);
-  const cls=st==='late'?'late':(st==='today'||st==='soon')?'soon':'';
-  const meta=(st==='late'?'En retard · ':'')+whenTxt(n)+(n.who==='equipe'?' · Toute l\'équipe':'')+(n.done?' · ✓ '+esc(n.doneBy||'Martin')+' '+(n.doneAt||''):'');
+  const cls=st==='late'?'late':(st==='today'||st==='soon')?'m-soon':'';
+  const meta=(st==='late'?'En retard · ':'')+whenTxt(n)+(n.date&&n.rappel!=='none'&&!n.done?' · 🔔':'')+(n.who==='equipe'?' · Toute l\'équipe':'')+(n.done?' · ✓ '+esc(n.doneBy||'Martin')+' '+(n.doneAt||''):'');
   const pills=(arr,cur,fn)=>arr.map(([k,l])=>'<button class="pill'+(cur===k?' active':'')+'" onclick="'+fn+'('+i+',\''+k+'\')">'+l+'</button>').join('');
   return '<div class="row'+(n._open?' open':'')+(n.done?' done':'')+'" id="n-'+i+'">'+
     '<div class="row-main">'+
@@ -333,7 +387,7 @@ function row(n){
       '<div class="ed-row" style="margin-top:6px"><input class="ed-in" value="'+esc(n.t)+'" oninput="editT('+i+',this.value)"></div>'+
       '<div class="seg">'+pills([['le','Le'],['avant','Avant le'],['none','Sans date']],n.date?n.kind:'none','setKind')+'</div>'+
       (n.date?'<div class="ed-row"><input type="date" class="ed-in" value="'+n.date+'" onchange="setDate('+i+',this.value)"></div>'+
-        '<div class="hint">Me le rappeler</div><div class="seg">'+pills(RAPPELS,n.rappel,'setRappel')+'</div>':'')+
+        '<div class="hint">Notification</div><div class="seg">'+pills(RAPPELS,n.rappel,'setRappel')+'</div>':'')+
       '<div class="hint">Visible par</div><div class="seg">'+pills([['moi','Moi'],['equipe','Toute l\'équipe']],n.who,'setWho')+'</div>'+
       '<div class="ed-row"><button class="ed-tg del" style="color:var(--red)" onclick="del('+i+',this)">Supprimer</button></div>'+
     '</div></div>';
@@ -354,6 +408,7 @@ function render(){
   document.getElementById('view-done').innerHTML = done.length ? done.map(row).join('') : '<div class="empty" style="display:block">Aucune tâche faite pour l\'instant.</div>';
   renderDash(todo);
   save();
+  if(typeof renderBell==='function') try{renderBell();}catch(e){}
 }
 function renderDash(todo){
   const show=todo.filter(n=>['late','today','soon'].includes(status(n)));
@@ -368,6 +423,53 @@ function renderDash(todo){
 }
 
 /* ---------- ACTIONS ---------- */
+/* ---------- NOTIFICATIONS (simulées dans le prototype) ---------- */
+const SKEY='balabala-pense-bete-notifs-v1';
+let SET={rappel:true,resume:true,equipe:true,retard:true,hRappel:'09:00',hResume:'10:00'};
+try{Object.assign(SET,JSON.parse(localStorage.getItem(SKEY)||'{}'));}catch(e){}
+function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
+function due(){return notes.filter(n=>!n.done&&n.rappel!=='none'&&['late','today','soon'].includes(status(n)));}
+function renderBell(){const b=document.getElementById('bell-badge'),k=due().length;b.textContent=k;b.classList.toggle('hidden',!k);}
+function renderSet(){['rappel','resume','equipe','retard'].forEach(k=>document.getElementById('sw-'+k).classList.toggle('on',!!SET[k]));document.getElementById('t-rappel').value=SET.hRappel;document.getElementById('t-resume').value=SET.hResume;}
+window.openNotif=()=>{renderSet();document.getElementById('overlay').classList.add('open');document.getElementById('sheet-notif').classList.add('open');};
+window.closeNotif=()=>{document.getElementById('overlay').classList.remove('open');document.getElementById('sheet-notif').classList.remove('open');};
+window.toggleSet=k=>{SET[k]=!SET[k];saveSet();renderSet();};
+window.setTime=(k,v)=>{if(v){SET[k]=v;saveSet();}};
+let notifTimer=null;
+function showBanner(title,text,n){
+  const el=document.getElementById('notif');
+  document.getElementById('notif-t').textContent=title;document.getElementById('notif-x').textContent=text;
+  const act=el.querySelector('.notif-act');act.style.display=n?'flex':'none';
+  const i=n?notes.indexOf(n):-1;
+  document.getElementById('notif-done').onclick=()=>{hide();if(i>=0)toggleDone(i);};
+  document.getElementById('notif-snooze').onclick=()=>{hide();if(i>=0){notes[i].date=addDays(TODAY,1);notes[i].kind='le';notes[i].rappel='jour';render();toast('<b>Reporté à demain</b>');}};
+  document.getElementById('notif-close').onclick=()=>{hide();if(i>=0)openFromDash(i);};
+  el.classList.add('show');clearTimeout(notifTimer);notifTimer=setTimeout(hide,7000);
+  function hide(){el.classList.remove('show');}
+}
+function notifFor(n){const st=status(n);return {t:st==='late'?'En retard : '+n.t:'N\'oublie pas : '+n.t,x:st==='late'?'C\'était '+whenTxt(n).toLowerCase()+'.':whenTxt(n)+'.'};}
+window.testNotif=()=>{
+  closeNotif();
+  const d=due();
+  setTimeout(()=>{
+    if(SET.resume&&d.length>1){showBanner('Ta journée : '+d.length+' choses à ne pas oublier',d.slice(0,3).map(n=>'• '+n.t).join('  ')+(d.length>3?'…':''),null);}
+    else if(d.length){const m=notifFor(d[0]);showBanner(m.t,m.x,d[0]);}
+    else showBanner('Rien d\'urgent aujourd\'hui','Les rappels arriveront ici à '+SET.hRappel.replace(':','h')+'.',null);
+  },350);
+};
+let askNote=null;
+function askFor(n){
+  askNote=n;
+  const quand = n.date ? (n.rappel==='veille'?'La veille':'Le jour même')+' ('+short(n.rappel==='veille'?addDays(n.date,-1):n.date)+')' : 'Demain';
+  document.getElementById('ask-s').textContent=esc(n.t).replace(/&amp;/g,'&')+' · notification '+quand.toLowerCase()+' à '+SET.hRappel.replace(':','h');
+  document.getElementById('ask').classList.remove('hidden');
+}
+window.answerAsk=yes=>{
+  const n=askNote; document.getElementById('ask').classList.add('hidden'); if(!n) return;
+  if(yes){ if(!n.date){n.date=addDays(TODAY,1);n.kind='le';n.rappel='jour';} toast('<b>🔔 Rappel prévu</b><br>'+esc(n.t)+' · '+whenTxt(n)); }
+  else { n.rappel='none'; toast('<b>Noté, sans rappel</b><br>'+esc(n.t)); }
+  askNote=null; render();
+};
 function toast(html){const t=document.getElementById('toast');t.innerHTML=html;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3000);}
 window.showView=v=>{
   view=v;['todo','done','dash'].forEach(k=>{document.getElementById('view-'+k).classList.toggle('hidden',k!==v);document.getElementById('tab-'+k).classList.toggle('active',k===v);});
@@ -377,7 +479,7 @@ function addNote(text){
   const u=understand(text);
   const n={id:Date.now(),t:u.t,date:u.date,kind:u.kind||'le',rappel:u.kind==='avant'?'veille':'jour',cat:u.cat,who:'moi',done:false,_open:false};
   notes.push(n); render(); showView('todo');
-  toast('<b>Noté</b><br>'+esc(n.t)+' · '+whenTxt(n)+(n.date?' · rappel '+RAPPELS.find(r=>r[0]===n.rappel)[1].toLowerCase():''));
+  askFor(n);
 }
 window.addTyped=()=>{const inp=document.getElementById('addinput');const v=inp.value.trim();if(!v){inp.focus();return;}addNote(v);inp.value='';};
 window.toggleOpen=i=>{notes[i]._open=!notes[i]._open;document.getElementById('n-'+i).classList.toggle('open',notes[i]._open);};
@@ -415,6 +517,8 @@ window.dictate=()=>{
 };
 
 render();
+// à l'ouverture : la notification du jour, comme sur le téléphone
+setTimeout(()=>{const d=due().filter(n=>status(n)!=='late'||SET.retard);if(SET.rappel&&d.length){const m=notifFor(d[0]);showBanner(m.t,m.x,d[0]);}},1200);
 }
 </script>
 </body>
