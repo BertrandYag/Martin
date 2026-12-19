@@ -580,23 +580,40 @@ function addDish(name){
   const i=carte().plats.length-1;
   const row=document.getElementById('row-'+i); if(row) row.scrollIntoView({behavior:'smooth',block:'center'});
 }
-let rec=null;
+let rec=null, DICT=null, dictOn=false, dictBuf='';
+try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{
+  DICT=d; if(!d) return;
+  d.onFinal(({text})=>{dictBuf+=(dictBuf?' ':'')+text;});
+  d.onState(({state})=>{
+    const mic=document.getElementById('mic');
+    if(state==='listening'){mic.classList.add('listening');}
+    else{mic.classList.remove('listening');dictOn=false;if(dictBuf.trim()){handleSpeech(dictBuf.trim());}dictBuf='';}
+  });
+}).catch(()=>{});}catch(e){}
+function handleSpeech(t){
+  const m=t.match(/^(?:ajoute(?:r)?\s+)?(?:en|dans(?: les)?)\s+([a-zàâéèêëîïôûüç0-9\- ]+?)\s*[:,]\s*(.+)$/i);
+  if(m){const sec=carte().sections.find(x=>x.n.toLowerCase().startsWith(m[1].toLowerCase().replace(/s$/,'')));if(sec){addSection=sec.n;t=m[2];}}
+  t=t.replace(/[.\s]+$/,'');
+  t=t.charAt(0).toUpperCase()+t.slice(1);
+  addDish(t);
+}
 function dictate(){
   const mic=document.getElementById('mic');
+  if(DICT){
+    if(dictOn){DICT.stop().catch(()=>{});return;}
+    dictOn=true;dictBuf='';
+    DICT.start().catch(err=>{dictOn=false;mic.classList.remove('listening');
+      toast('<b>Micro non autorisé</b><br>Utilise le micro du clavier dans le champ « Ajouter ».');});
+    toast('<b>Je t\'écoute…</b><br>Dis le plat, puis touche à nouveau le micro.');
+    return;
+  }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('<b>Dictée indisponible dans ce navigateur</b><br>Utilise le micro du clavier dans le champ « Ajouter ».');document.getElementById('addinput').focus();return;}
+  if(!SR){toast('<b>Micro indisponible ici</b><br>Utilise le micro du clavier dans le champ « Ajouter ».');document.getElementById('addinput').focus();return;}
   if(rec){rec.stop();return;}
   rec=new SR(); rec.lang='fr-FR'; rec.interimResults=false; rec.maxAlternatives=1;
   mic.classList.add('listening');
-  rec.onresult=e=>{
-    let t=e.results[0][0].transcript.trim();
-    // « en dessert : … » → choisit la section si elle existe
-    const m=t.match(/^(?:ajoute(?:r)?\s+)?(?:en|dans(?: les)?)\s+([a-zàâéèêëîïôûüç\- ]+?)\s*[:,]\s*(.+)$/i);
-    if(m){const sec=carte().sections.find(x=>x.n.toLowerCase().startsWith(m[1].toLowerCase().replace(/s$/,'')));if(sec){addSection=sec.n;t=m[2];}}
-    t=t.charAt(0).toUpperCase()+t.slice(1);
-    addDish(t);
-  };
-  rec.onerror=e=>{toast('<b>Micro non disponible</b><br>Autorise le micro, ou utilise celui du clavier.');};
+  rec.onresult=e=>handleSpeech(e.results[0][0].transcript.trim());
+  rec.onerror=()=>{toast('<b>Micro indisponible ici</b><br>Utilise le micro du clavier dans le champ « Ajouter ».');document.getElementById('addinput').focus();};
   rec.onend=()=>{mic.classList.remove('listening');rec=null;};
   try{rec.start();}catch(e){mic.classList.remove('listening');rec=null;}
 }
