@@ -61,9 +61,9 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 
 **En-tête** : identique aux autres rubriques (☰, titre « Carte & Menus », profil).
 
-**Barre de date** : flèches ‹ › pour passer d'une carte à la précédente ou la suivante, icône calendrier pour sauter à une date, sous-titre vert « En cours » ou gris « Archivée · type ». Le menu ⋮ ouvre les **réglages de la carte** : nom, rythme, sections (ajouter, renommer, supprimer, « Au choix » / « Imposé »), mode de prix, formules.
+**Barre de date** : flèches ‹ › pour passer d'une carte à la précédente ou la suivante, icône calendrier pour sauter à une date, sous-titre vert « En cours » ou gris « Bibliothèque · type ». Le menu ⋮ ouvre les **réglages de la carte** : nom, rythme, sections (ajouter, renommer, supprimer, « Au choix » / « Imposé »), mode de prix, formules.
 
-**Pilules** : `Carte (n plats)` / `Archives (n)`.
+**Pilules** : `Carte (n plats)` / `Bibliothèque de menus (n)`.
 
 **Vue Carte**
 - **Écran épuré** : chaque plat tient sur une ligne (cercle, nom, prix, petite flèche ›). Description, allergènes, origine et « Modifier les allergènes » s'affichent seulement en touchant la flèche (ou le nom). Aucun texte d'aide permanent à l'écran.
@@ -75,7 +75,7 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 - Bouton **Envoyer à l'équipe** en bas de liste.
 - Barre du bas comme partout : champ « Ajouter en Plats… », micro, « + ».
 
-**Vue Archives**
+**Vue Bibliothèque de menus**
 - Recherche « Chercher un plat… » : filtre les cartes qui contiennent ce plat et affiche le plat trouvé en orange (« quand est-ce qu'on a fait la joue de bœuf ? »). Recherche insensible aux accents.
 - Liste groupée par mois, avec type, nombre de plats et bouton **Reprendre**.
 - Toucher une carte l'ouvre en lecture seule ; bouton « Reprendre cette carte » pour la copier dans la carte en cours.
@@ -151,7 +151,7 @@ Après l'envoi : statut `envoyee`, date et auteur enregistrés.
 - [ ] Rythme, sections (libres, au choix / imposé), mode de prix et formules réglables par carte ; rien d'imposé.
 - [ ] Les allergènes viennent de la fiche recette si le plat y est relié, sinon ils sont suggérés puis validés d'un geste.
 - [ ] Impossible d'envoyer tant qu'un plat n'est pas validé.
-- [ ] Filtre « allergie client » fonctionnel sur la carte en cours et sur les archives.
+- [ ] Filtre « allergie client » fonctionnel sur la carte en cours et sur la bibliothèque de menus.
 - [ ] Envoi : partage WhatsApp, copie du texte et PDF salle.
-- [ ] Navigation ‹ › entre les cartes, archives groupées par mois, recherche par plat, bouton Reprendre.
+- [ ] Navigation ‹ › entre les cartes, bibliothèque de menus groupée par mois, recherche par plat, bouton Reprendre.
 - [ ] DA identique aux autres rubriques (Poppins, pilules, cercles, barre du bas).
