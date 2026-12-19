@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BalaBala — Carte &amp; Menus (prototype)</title>
+<meta name="claude:search" content="Prototype mobile cliquable d'une rubrique Carte et Menus pour une application de cuisine professionnelle. On compose la carte par sections, on valide les allergènes de chaque plat, on filtre selon l'allergie d'un client et on prépare un message à partager à l'équipe. Interface claire en Poppins avec pilules vert foncé et cercles à cocher, archives des anciennes cartes consultables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -250,7 +251,7 @@
     <div class="ssub">La salle et la cuisine reçoivent la carte avec les allergènes.</div>
     <pre class="wa" id="wa-text"></pre>
     <div class="sbtns">
-      <button class="cta" onclick="openWhatsApp()"><svg class="icon"><use href="#i-chat"/></svg>Partager sur WhatsApp</button>
+      <a class="cta" id="wa-link" href="#" target="_blank" rel="noopener" style="text-decoration:none"><svg class="icon"><use href="#i-chat"/></svg>Partager sur WhatsApp</a>
       <button class="cta ghost" style="margin-top:0" onclick="copyText()"><svg class="icon"><use href="#i-copy"/></svg>Copier le texte</button>
       <button class="cta ghost" style="margin-top:0" onclick="pdfSalle()"><svg class="icon"><use href="#i-file"/></svg>PDF salle : carte + tableau allergènes</button>
     </div>
@@ -278,7 +279,7 @@
       <button class="ed-add" onclick="addFormuleRow()">+ Ajouter une formule</button>
     </div>
     <button class="cta" onclick="closeSheet()">Valider</button>
-    <button class="cta ghost" style="color:var(--red)" onclick="resetCarte()">Vider la carte en cours</button>
+    <button class="cta ghost" id="reset-btn" style="color:var(--red)" onclick="resetCarte()">Vider la carte en cours</button>
   </div>
 </div>
 
@@ -380,7 +381,9 @@ CARTES[0]=blankCarte();
 try{const saved=JSON.parse(localStorage.getItem(STORE)||'null'); if(saved&&saved.plats){saved.plats.forEach(p=>p._open=false);CARTES[0]=saved;}}catch(e){}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(CARTES[0]));}catch(e){}}
 function resetCarte(){
-  if(!confirm('Vider la carte en cours ? Tous ses plats seront supprimés.')) return;
+  const b=document.getElementById('reset-btn');
+  if(!window._resetArmed){window._resetArmed=true;b.textContent='Toucher encore pour tout effacer';setTimeout(()=>{window._resetArmed=false;b.textContent='Vider la carte en cours';},3000);return;}
+  window._resetArmed=false;b.textContent='Vider la carte en cours';
   CARTES[0]=blankCarte();save();closeSheet();cur=0;render();toast('<b>Carte vide</b>');
 }
 /* suggestion d'allergènes à partir des mots du plat (à valider par le chef) */
@@ -490,7 +493,7 @@ function dishRow(p,i){
           '<div class="ed-row" style="margin-top:4px"><input class="ed-in" placeholder="Nom du plat" value="'+esc(p.nom)+'" oninput="editField('+i+',\'nom\',this.value)" onchange="resuggest('+i+')"></div>'+
           '<div class="ed-row"><input class="ed-in" placeholder="Description (facultatif)" value="'+esc(p.desc)+'" oninput="editField('+i+',\'desc\',this.value)" onchange="resuggest('+i+')"><input class="ed-in small" placeholder="Prix" value="'+esc(p.prix)+'" oninput="editField('+i+',\'prix\',this.value)"></div>'+
           '<div class="meta'+(p.ok?'':' todo')+'">'+allTxt+'</div>'+by+editLink+toggles+
-          '<div class="ed-row" style="margin-top:10px"><select class="ed-in" onchange="moveDish('+i+',this.value)">'+carte().sections.map(x=>'<option'+(x.n===p.section?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select><button class="ed-tg" style="color:var(--red)" onclick="deleteDish('+i+')">Supprimer</button></div>'+
+          '<div class="ed-row" style="margin-top:10px"><select class="ed-in" onchange="moveDish('+i+',this.value)">'+carte().sections.map(x=>'<option'+(x.n===p.section?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select><button class="ed-tg del-dish" style="color:var(--red)" onclick="deleteDish('+i+')">Supprimer</button></div>'+
         '</div>'
       : '<div class="det">'+(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')+'<div class="meta">'+allTxt+'</div>'+by+'</div>')+
   '</div>';
@@ -509,7 +512,8 @@ function resuggest(i){
 function moveDish(i,sec){carte().plats[i].section=sec;renderDishes();}
 function deleteDish(i){
   const p=carte().plats[i];
-  if(!confirm('Supprimer « '+p.nom+' » ?')) return;
+  const btn=document.querySelector('#row-'+i+' .del-dish');
+  if(!p._del){p._del=true;if(btn){btn.textContent='Confirmer ?';btn.style.background='var(--red)';btn.style.color='#fff';}setTimeout(()=>{p._del=false;if(btn){btn.textContent='Supprimer';btn.style.background='';btn.style.color='var(--red)';}},3000);return;}
   carte().plats.splice(i,1);renderDishes();toast('<b>Plat supprimé</b>');
 }
 function toggleOpen(i){const p=carte().plats[i];p._open=!p._open;document.getElementById('row-'+i).classList.toggle('open',p._open);}
@@ -626,6 +630,7 @@ function trySend(){
     return;
   }
   document.getElementById('wa-text').textContent=buildText();
+  document.getElementById('wa-link').href='https://wa.me/?text='+encodeURIComponent(buildText());
   openSheet('send');
 }
 function copyText(){
