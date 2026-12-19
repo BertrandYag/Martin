@@ -36,7 +36,7 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 | date_debut / date_fin | date, nullable | vides si rythme `sans_date` ; `service` : date + midi/soir |
 | sections | liste ordonnée {nom, ordre, choix_client, nb_a_choisir?} | **sections libres** créées, renommées, réordonnées, supprimées par le chef ; `choix_client` = `au_choix` (le client choisit parmi les plats) ou `impose` (plat unique servi à tous) ; `nb_a_choisir` optionnel (ex. « 2 entrées au choix parmi 4 ») |
 | mode_prix | enum | `plat`, `menu`, `les_deux`, `aucun` (voir § 6) |
-| formules | liste {libellé libre, prix libre} | ex. « Entrée + Plat + Dessert — 32 € », « Menu dégustation 6 temps — 65 € », « Supplément fromage — +4 € » ; utilisé si mode `menu` ou `les_deux` |
+| formules | liste de références vers « Mes formules » (copie figée {libellé, prix} à l'envoi) | ex. « Entrée + Plat + Dessert — 32 € », « Menu dégustation 6 temps — 65 € », « Supplément fromage — +4 € » ; utilisé si mode `menu` ou `les_deux` |
 | statut | enum | `brouillon`, `envoyee`, `archivee` |
 | envoyee_le / envoyee_par | datetime / user | |
 | cree_par, cree_le, modifie_le | | |
@@ -109,6 +109,8 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 - `aucun` : pas de prix (utile pour un menu groupe déjà vendu).
 
 Le prix d'un plat est un texte libre (supplément « +6 € », « selon arrivage », prix pour 2). Les formules ont un libellé et un prix libres.
+
+**Mes formules (enregistrées pour le compte)** : la plupart des chefs gardent les mêmes formules et les mêmes prix, souvent sur plusieurs gammes (ex. menu à 32 € et menu à 46 €). Chaque formule créée est enregistrée automatiquement dans la bibliothèque de formules de la cuisine (`formule` : id, etablissement_id, libellé, prix). Sur une nouvelle carte, toutes les formules enregistrées sont cochées d'office ; le chef décoche celles qu'il ne sert pas cette fois. Modifier une formule (ex. passer de 32 à 34 €) la met à jour pour les cartes suivantes, sans toucher aux cartes déjà dans la bibliothèque de menus (on y garde une copie figée). Reprendre une ancienne carte ajoute ses formules à « Mes formules » si elles n'y sont pas.
 
 Les derniers réglages choisis (rythme, sections, mode de prix, formules) deviennent les valeurs par défaut de la cuisine pour la carte suivante.
 

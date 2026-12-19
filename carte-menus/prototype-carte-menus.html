@@ -277,7 +277,7 @@
     <div class="hint">Prix</div>
     <div class="seg" id="seg-prix"></div>
     <div id="ed-formules-wrap">
-      <div class="hint">Formules (libres : 2 temps, 3 temps, dégustation, supplément…)</div>
+      <div class="hint" id="ed-formules-hint">Mes formules · enregistrées pour ton compte, cochées d'office sur chaque nouvelle carte</div>
       <div id="ed-formules"></div>
       <button class="ed-add" onclick="addFormuleRow()">+ Ajouter une formule</button>
     </div>
@@ -377,19 +377,39 @@ CARTES.forEach(c=>{
 });
 // la carte en cours démarre vide : c'est celle du chef
 const STORE='balabala-carte-en-cours-v1';
+/* formules et réglages enregistrés pour le compte du chef */
+const LIBKEY='balabala-mes-formules-v1', PREFKEY='balabala-prefs-v1';
+let LIB=[], PREFS={};
+try{LIB=JSON.parse(localStorage.getItem(LIBKEY)||'[]')||[];}catch(e){LIB=[];}
+try{PREFS=JSON.parse(localStorage.getItem(PREFKEY)||'{}')||{};}catch(e){PREFS={};}
+function saveLib(){try{localStorage.setItem(LIBKEY,JSON.stringify(LIB));}catch(e){}}
+function libFind(l,p){let f=LIB.find(x=>x.l===l&&x.p===p);if(!f){f={id:'f'+Date.now()+Math.random().toString(36).slice(2,6),l,p};LIB.push(f);}return f;}
+function syncF(){
+  const c=CARTES[0];
+  c.useF=(c.useF||[]).filter(id=>LIB.some(f=>f.id===id));
+  c.formules=LIB.filter(f=>c.useF.includes(f.id)).map(f=>[f.l,f.p]);
+}
 function blankCarte(){
-  return {titre:'Du 21 au 26 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte', mois:'Décembre 2026', prix:'plat',
-    service:'Déjeuner et dîner', rythme:'Date', du:'2026-12-21', au:'2026-12-26', formules:[], plats:[],
-    sections:[{n:'Entrées',choix:'choix'},{n:'Plats',choix:'choix'},{n:'Desserts',choix:'choix'}]};
+  return {titre:'Du 21 au 26 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte', mois:'Décembre 2026',
+    prix:PREFS.prix||'plat', service:PREFS.service||'Déjeuner et dîner', rythme:'Date', du:'2026-12-21', au:'2026-12-26',
+    useF:LIB.map(f=>f.id), formules:LIB.map(f=>[f.l,f.p]), plats:[],
+    sections:(PREFS.sections&&PREFS.sections.length?PREFS.sections:[{n:'Entrées',choix:'choix'},{n:'Plats',choix:'choix'},{n:'Desserts',choix:'choix'}]).map(x=>({...x}))};
 }
 CARTES[0]=blankCarte();
 try{const saved=JSON.parse(localStorage.getItem(STORE)||'null'); if(saved&&saved.plats){saved.plats.forEach(p=>p._open=false);CARTES[0]=saved;}}catch(e){}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(CARTES[0]));}catch(e){}}
+// ancienne sauvegarde sans formules enregistrées : on les reprend dans « Mes formules »
+if(!CARTES[0].useF){CARTES[0].useF=(CARTES[0].formules||[]).map(f=>libFind(f[0],f[1]).id);saveLib();}
+syncF();
+function save(){
+  const c=CARTES[0];
+  PREFS={prix:c.prix,service:c.service,sections:c.sections.map(x=>({n:x.n,choix:x.choix}))};
+  try{localStorage.setItem(STORE,JSON.stringify(c));localStorage.setItem(PREFKEY,JSON.stringify(PREFS));}catch(e){}
+}
 function resetCarte(){
   const b=document.getElementById('reset-btn');
   if(!window._resetArmed){window._resetArmed=true;b.textContent='Toucher encore pour tout effacer';setTimeout(()=>{window._resetArmed=false;b.textContent='Vider la carte en cours';},3000);return;}
   window._resetArmed=false;b.textContent='Vider la carte en cours';
-  CARTES[0]=blankCarte();save();closeSheet();cur=0;render();toast('<b>Carte vide</b>');
+  CARTES[0]=blankCarte();syncF();save();closeSheet();cur=0;render();toast('<b>Carte vide</b>');
 }
 /* suggestion d'allergènes à partir des mots du plat (à valider par le chef) */
 const KW=[
@@ -668,7 +688,7 @@ function pdfSalle(){toast('<b>PDF prêt</b><br>La carte et le tableau des 14 all
 function duplicateCurrent(){
   const src=carte();
   CARTES[0].plats=src.plats.map(p=>({...p}));
-  CARTES[0].formules=src.formules.map(f=>[...f]);
+  CARTES[0].useF=src.formules.map(f=>libFind(f[0],f[1]).id);saveLib();syncF();
   CARTES[0].prix=src.prix;
   CARTES[0].sections=src.sections.map(x=>({...x}));
   save();
@@ -721,6 +741,16 @@ function renderSettings(){
   document.getElementById('ed-du').disabled=ro;document.getElementById('ed-au').disabled=ro;
   document.getElementById('ed-sections').innerHTML=c.sections.map((s,i)=>'<div class="ed-row"><input class="ed-in" value="'+esc(s.n)+'"'+dis+' onchange="renameSection('+i+',this.value)"><button class="ed-tg'+(s.choix==='impose'?' impose':'')+'"'+dis+' onclick="toggleChoix('+i+')">'+(s.choix==='impose'?'Imposé':'Au choix')+'</button><button class="ed-x"'+dis+' onclick="removeSection('+i+')">×</button></div>').join('');
   document.getElementById('ed-formules-wrap').style.display=(c.prix==='menu'||c.prix==='both')?'block':'none';
+  document.getElementById('ed-formules-hint').textContent = ro ? 'Formules de cette carte' : 'Mes formules · enregistrées pour ton compte, cochées d\'office sur chaque nouvelle carte';
+  document.querySelector('#ed-formules-wrap .ed-add').style.display = ro ? 'none' : '';
+  if(!ro){
+    document.getElementById('ed-formules').innerHTML = LIB.length ? LIB.map(f=>{const on=c.useF.includes(f.id);return '<div class="ed-row">'+
+      '<button class="ed-tg'+(on?' impose':'')+'" style="width:44px" onclick="toggleF(\''+f.id+'\')" aria-label="Utiliser sur cette carte">'+(on?'✓':'')+'</button>'+
+      '<input class="ed-in" placeholder="Nom de la formule" value="'+esc(f.l)+'" oninput="editF(\''+f.id+'\',\'l\',this.value)">'+
+      '<input class="ed-in small" placeholder="Prix" value="'+esc(f.p)+'" oninput="editF(\''+f.id+'\',\'p\',this.value)">'+
+      '<button class="ed-x" onclick="removeF(\''+f.id+'\')" aria-label="Supprimer de mes formules">×</button></div>';}).join('')
+      : '<div class="hint" style="margin:0 2px 8px">Aucune formule enregistrée. Ajoute la première : elle sera gardée pour tes prochaines cartes.</div>';
+  } else
   document.getElementById('ed-formules').innerHTML=c.formules.map((f,i)=>'<div class="ed-row"><input class="ed-in" value="'+esc(f[0])+'"'+dis+' oninput="carte().formules['+i+'][0]=this.value;renderDishes()"><input class="ed-in small" value="'+esc(f[1])+'"'+dis+' oninput="carte().formules['+i+'][1]=this.value;renderDishes()"><button class="ed-x"'+dis+' onclick="carte().formules.splice('+i+',1);renderSettings();renderDishes()">×</button></div>').join('');
   document.getElementById('seg-prix').innerHTML=PRIX.map(([k,n])=>'<button class="pill'+(c.prix===k?' active':'')+'" '+(ro?'disabled':'')+' onclick="setPrix(\''+k+'\')">'+n+'</button>').join('');
 }
@@ -738,7 +768,13 @@ function removeSection(i){
   c.sections.splice(i,1);renderSettings();renderDishes();
 }
 function addSectionRow(){carte().sections.push({n:'Nouvelle section',choix:'choix'});renderSettings();renderDishes();const ins=document.querySelectorAll('#ed-sections .ed-in');ins[ins.length-1].select();}
-function addFormuleRow(){carte().formules.push(['Nouvelle formule','']);renderSettings();renderDishes();}
+function addFormuleRow(){
+  const f={id:'f'+Date.now(),l:'',p:''};LIB.push(f);CARTES[0].useF.push(f.id);saveLib();syncF();renderSettings();renderDishes();
+  const ins=document.querySelectorAll('#ed-formules .ed-in:not(.small)');if(ins.length)ins[ins.length-1].focus();
+}
+function toggleF(id){const c=CARTES[0];c.useF=c.useF.includes(id)?c.useF.filter(x=>x!==id):[...c.useF,id];syncF();renderSettings();renderDishes();}
+function editF(id,k,v){const f=LIB.find(x=>x.id===id);if(!f)return;f[k]=v;saveLib();syncF();renderDishes();}
+function removeF(id){LIB=LIB.filter(x=>x.id!==id);saveLib();syncF();renderSettings();renderDishes();toast('<b>Formule retirée de tes formules</b>');}
 function setDates(){
   const c=carte(),du=document.getElementById('ed-du').value,au=document.getElementById('ed-au').value;
   c.du=du;c.au=au;
@@ -755,7 +791,6 @@ function setDates(){
 function setPrixSave(){save();}
 function setPrix(k){
   carte().prix=k;
-  if((k==='menu'||k==='both')&&!carte().formules.length) carte().formules=[['Entrée + Plat + Dessert','32 €']];
   renderSettings();renderDishes();
 }
 
