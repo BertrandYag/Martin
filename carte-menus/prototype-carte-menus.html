@@ -62,41 +62,49 @@
   .pill.allergy.active{background:var(--red);border-color:var(--red);}
   .hint{font-size:12.5px;font-weight:600;color:var(--muted);margin:2px 2px 8px;}
 
-  .section{font-size:15px;font-weight:700;color:var(--muted);margin:20px 4px 4px;display:flex;align-items:center;gap:8px;}
+  .section{font-size:14px;font-weight:700;color:var(--muted);margin:14px 4px 2px;display:flex;align-items:center;gap:8px;}
   .section .dot{width:9px;height:9px;border-radius:50%;}
 
-  .row{display:flex;align-items:flex-start;gap:14px;padding:13px 4px;}
-  .circle{width:34px;height:34px;border-radius:50%;border:2.5px solid #c9c8d0;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:1px;padding:0;color:#fff;}
+  .row{padding:9px 4px;}
+  .row-main{display:flex;align-items:center;gap:12px;}
+  .row-main .txt{cursor:pointer;}
+  .chev{background:none;border:none;color:var(--muted);padding:4px;cursor:pointer;flex-shrink:0;display:flex;}
+  .chev .icon{width:18px;height:18px;stroke-width:2.4;transition:transform .2s;}
+  .row.open .chev .icon{transform:rotate(90deg);}
+  .det{display:none;padding:2px 0 4px 46px;}
+  .row.open .det{display:block;}
+  .circle{width:30px;height:30px;border-radius:50%;border:2.5px solid #c9c8d0;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:1px;padding:0;color:#fff;}
   .circle .icon{width:17px;height:17px;stroke-width:2.6;opacity:0;}
   .circle.on{background:var(--green-ok);border-color:var(--green-ok);}
   .circle.on .icon{opacity:1;}
   .circle.todo{border-color:var(--orange);}
   .circle.locked{cursor:default;}
   .txt{flex:1;min-width:0;}
-  .name{font-size:17px;font-weight:700;line-height:1.25;}
+  .name{font-size:16px;font-weight:700;line-height:1.25;}
   .desc{font-size:13.5px;font-weight:500;color:var(--muted);margin-top:1px;}
   .meta{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:4px;}
   .meta.todo{color:var(--orange);}
   .by{font-size:13px;font-weight:600;color:var(--green-dark-txt);margin-top:3px;display:flex;align-items:center;gap:5px;}
   .by .icon{width:14px;height:14px;stroke-width:2.4;}
   .link{background:none;border:none;color:var(--green);font-size:13px;font-weight:700;padding:0;margin-top:5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
-  .price{font-size:17px;font-weight:700;flex-shrink:0;margin-top:1px;}
+  .price{font-size:16px;font-weight:700;flex-shrink:0;}
   .flag{display:none;font-size:13px;font-weight:700;margin-top:4px;}
   .row.danger .name{color:var(--red);}
   .row.danger .flag{display:block;color:var(--red);}
   .row.safe .flag{display:block;color:var(--green-dark-txt);}
-  .row.danger{background:var(--red-bg);border-radius:16px;}
+  .row.danger{background:var(--red-bg);border-radius:14px;}
+  .row .flag{margin-top:0;font-size:12px;}
   .toggles{display:none;flex-wrap:wrap;gap:6px;margin-top:9px;}
   .row.editing .toggles{display:flex;}
   .tg{font-size:12px;font-weight:600;padding:5px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;}
   .tg.on{background:var(--orange);border-color:var(--orange);color:#fff;}
 
   .formules{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:4px 16px;margin:6px 0 4px;}
-  .formule{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:600;}
+  .formule{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:600;}
   .formule:last-child{border-bottom:none;}
   .formule b{font-size:17px;}
 
-  .divider{height:1.5px;background:var(--line);margin:18px 4px;}
+  .divider{height:1.5px;background:var(--line);margin:12px 4px;}
   .warn{display:none;align-items:center;gap:10px;background:#fff4e9;color:var(--orange);border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:600;margin-bottom:10px;}
   .warn .icon{width:20px;height:20px;}
   .cta{width:100%;background:var(--green);color:#fff;border:none;border-radius:18px;padding:16px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;}
@@ -208,8 +216,8 @@
 
     <!-- VUE CARTE -->
     <div id="view-carte">
-      <div class="hint">Allergie d'un client ? Touchez l'allergène</div>
-      <div class="pills" id="allergy-pills"></div>
+      <div class="pills" id="allergy-toggle"></div>
+      <div class="pills hidden" id="allergy-pills"></div>
       <div id="formules"></div>
       <div id="dishes"></div>
       <div class="divider"></div>
@@ -388,7 +396,14 @@ function renderHeader(){
   document.getElementById('bottom').classList.toggle('hidden', !editable());
 }
 
+let allergyOpen=false;
+function toggleAllergyRow(){allergyOpen=!allergyOpen;renderAllergyPills();}
 function renderAllergyPills(){
+  const tg=document.getElementById('allergy-toggle');
+  tg.innerHTML = allergyFilter
+    ? '<button class="pill allergy active" onclick="setAllergy(null)">Sans '+AN[allergyFilter].toLowerCase()+' ✕</button>'
+    : '<button class="pill" onclick="toggleAllergyRow()">Allergie client '+(allergyOpen?'▴':'▾')+'</button>';
+  document.getElementById('allergy-pills').classList.toggle('hidden', !allergyOpen || !!allergyFilter);
   const box = document.getElementById('allergy-pills');
   box.innerHTML = '<button class="pill allergy'+(allergyFilter?'':' active')+'" onclick="setAllergy(null)">Aucune</button>' +
     ALL.map(([k,n])=>'<button class="pill allergy'+(allergyFilter===k?' active':'')+'" onclick="setAllergy(\''+k+'\')">'+n+'</button>').join('');
@@ -415,7 +430,7 @@ function renderDishes(){
 
 function dishRow(p,i){
   const allTxt = p.all.length ? p.all.map(k=>AN[k]).join(' · ') : 'Aucun allergène';
-  let cls = 'row';
+  let cls = 'row'+(p._open?' open':'');
   let flag = '';
   if(allergyFilter){
     if(p.all.includes(allergyFilter)){cls+=' danger'; flag='Contient : '+AN[allergyFilter];}
@@ -424,23 +439,27 @@ function dishRow(p,i){
   const circleCls = 'circle'+(p.ok?' on':' todo')+(editable()?'':' locked');
   const by = p.ok
     ? '<div class="by"><svg class="icon"><use href="#i-check"/></svg>'+(p.src==='fiche'?'Fiche recette':'Validé · '+esc(p.by))+'</div>'
-    : '<div class="by" style="color:var(--orange)">Suggéré par l\'IA · touchez le cercle pour valider</div>';
-  const editLink = (editable() && !p.ok) ? '<button class="link" onclick="toggleEdit('+i+')">Modifier les allergènes</button>' : '';
+    : '<div class="by" style="color:var(--orange)">Allergènes suggérés · à valider</div>';
+  const editLink = editable() ? '<button class="link" onclick="toggleEdit('+i+')">Modifier les allergènes</button>' : '';
   const toggles = '<div class="toggles">'+ALL.map(([k,n])=>'<button class="tg'+(p.all.includes(k)?' on':'')+'" onclick="toggleAllergen('+i+',\''+k+'\')">'+n+'</button>').join('')+'</div>';
   return '<div class="'+cls+'" id="row-'+i+'">'+
-    '<button class="'+circleCls+'" onclick="validate('+i+')" aria-label="Valider les allergènes"><svg class="icon"><use href="#i-check"/></svg></button>'+
-    '<div class="txt"><div class="name">'+esc(p.nom)+'</div>'+(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')+
-    '<div class="meta'+(p.ok?'':' todo')+'">'+allTxt+'</div>'+by+
-    '<div class="flag">'+flag+'</div>'+editLink+toggles+'</div>'+
-    (showPrice() && p.prix ? '<div class="price">'+esc(p.prix)+'</div>' : '')+
+    '<div class="row-main">'+
+      '<button class="'+circleCls+'" onclick="validate('+i+')" aria-label="Valider les allergènes"><svg class="icon"><use href="#i-check"/></svg></button>'+
+      '<div class="txt" onclick="toggleOpen('+i+')"><div class="name">'+esc(p.nom)+'</div>'+(flag?'<div class="flag">'+flag+'</div>':'')+'</div>'+
+      (showPrice() && p.prix ? '<div class="price">'+esc(p.prix)+'</div>' : '')+
+      '<button class="chev" onclick="toggleOpen('+i+')" aria-label="Détails"><svg class="icon"><use href="#i-right"/></svg></button>'+
+    '</div>'+
+    '<div class="det">'+(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')+
+      '<div class="meta'+(p.ok?'':' todo')+'">'+allTxt+'</div>'+by+editLink+toggles+'</div>'+
   '</div>';
 }
+function toggleOpen(i){const p=carte().plats[i];p._open=!p._open;document.getElementById('row-'+i).classList.toggle('open',p._open);}
 
 function renderWarn(){
   const todo = carte().plats.filter(p=>!p.ok).length;
   const w = document.getElementById('warn');
   w.style.display = (editable() && todo) ? 'flex' : 'none';
-  document.getElementById('warn-txt').textContent = todo+' plat'+(todo>1?'s':'')+' : allergènes à valider avant l\'envoi';
+  document.getElementById('warn-txt').textContent = todo+' plat'+(todo>1?'s':'')+' à valider';
 }
 
 function render(){renderHeader();renderAllergyPills();renderDishes();}
@@ -457,12 +476,12 @@ function toggleEdit(i){document.getElementById('row-'+i).classList.toggle('editi
 function toggleAllergen(i,k){
   const p = carte().plats[i];
   p.all = p.all.includes(k) ? p.all.filter(x=>x!==k) : [...p.all,k];
-  p.ok = false; p.src='ia';
+  p.ok = false; p.src='ia'; p._open=true;
   renderDishes();
   document.getElementById('row-'+i).classList.add('editing');
 }
 function pickSection(si){if(!editable())return;addSection=carte().sections[si].n;renderDishes();document.getElementById('addinput').focus();}
-function setAllergy(k){allergyFilter=k;renderAllergyPills();renderDishes();}
+function setAllergy(k){allergyFilter=k;allergyOpen=false;renderAllergyPills();renderDishes();}
 function shiftCarte(dir){cur=Math.min(CARTES.length-1,Math.max(0,cur+dir));allergyFilter=null;showView('carte');render();document.getElementById('scroll').scrollTop=0;}
 
 function showView(v){
@@ -531,6 +550,7 @@ function trySend(){
   if(todo){
     toast('<b>'+todo+' plat'+(todo>1?'s':'')+' à valider</b><br>Le chef confirme les allergènes avant d\'envoyer la carte à la salle.');
     const first=carte().plats.findIndex(p=>!p.ok);
+    carte().plats[first]._open=true;renderDishes();
     document.getElementById('row-'+first).scrollIntoView({behavior:'smooth',block:'center'});
     return;
   }

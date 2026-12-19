@@ -65,11 +65,12 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 **Pilules** : `Carte (n plats)` / `Archives (n)`.
 
 **Vue Carte**
-- Ligne « Allergie d'un client ? » : pilules des 14 allergènes. Si le serveur touche « Fruits à coque », les plats qui en contiennent passent en rouge (« Contient : Fruits à coque ») et les autres affichent « ✓ Sans fruits à coque ». C'est l'outil de la salle pendant le service.
+- **Écran épuré** : chaque plat tient sur une ligne (cercle, nom, prix, petite flèche ›). Description, allergènes, origine et « Modifier les allergènes » s'affichent seulement en touchant la flèche (ou le nom). Aucun texte d'aide permanent à l'écran.
+- Pilule « Allergie client ▾ » repliée par défaut ; elle déplie les 14 allergènes. Si le serveur touche « Fruits à coque », les plats qui en contiennent passent en rouge (« Contient : Fruits à coque ») et les autres affichent « ✓ Sans fruits à coque ». C'est l'outil de la salle pendant le service.
 - Bloc **Formules** si le mode de prix l'affiche.
 - Plats groupés par les sections du chef (pastille de couleur + compteur, comme les postes de la mise en place), avec l'étiquette « au choix » ou « imposé ». Toucher une section la choisit pour la barre d'ajout (« Ajouter en Fromage… »).
-- Chaque plat : **cercle à gauche = allergènes validés par le chef** (même geste que cocher une tâche), nom, description, allergènes en gris, origine (« Fiche recette » ou « Validé · Martin »), prix à droite si le mode le prévoit.
-- Plat non validé : cercle orange, allergènes en orange, mention « Suggéré par l'IA · touchez le cercle pour valider » et lien « Modifier les allergènes » (grille des 14 allergènes à cocher).
+- Chaque plat : **cercle à gauche = allergènes validés par le chef** (même geste que cocher une tâche) ; cercle orange = à valider.
+- Détail déplié d'un plat non validé : allergènes suggérés en orange et lien « Modifier les allergènes » (grille des 14 allergènes à cocher).
 - Bouton **Envoyer à l'équipe** en bas de liste.
 - Barre du bas comme partout : champ « Ajouter en Plats… », micro, « + ».
 
