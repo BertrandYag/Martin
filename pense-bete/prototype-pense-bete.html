@@ -334,7 +334,6 @@ function row(n){
       '<div class="seg">'+pills([['le','Le'],['avant','Avant le'],['none','Sans date']],n.date?n.kind:'none','setKind')+'</div>'+
       (n.date?'<div class="ed-row"><input type="date" class="ed-in" value="'+n.date+'" onchange="setDate('+i+',this.value)"></div>'+
         '<div class="hint">Me le rappeler</div><div class="seg">'+pills(RAPPELS,n.rappel,'setRappel')+'</div>':'')+
-      '<div class="hint">Catégorie</div><div class="seg">'+pills(CATS.map(c=>[c,c]),n.cat,'setCat')+'</div>'+
       '<div class="hint">Visible par</div><div class="seg">'+pills([['moi','Moi'],['equipe','Toute l\'équipe']],n.who,'setWho')+'</div>'+
       '<div class="ed-row"><button class="ed-tg del" style="color:var(--red)" onclick="del('+i+',this)">Supprimer</button></div>'+
     '</div></div>';

@@ -15,7 +15,6 @@ Le Pense-bête est le **carnet pro de la cuisine et du restaurant** : on note, *
   - **le texte** : « Rappeler le plombier » ;
   - **la date** : `23/03`, `23/03/27`, `23/03/2027`, `aujourd'hui`, `ce soir`, `demain`, `après-demain`, `lundi` … `dimanche` (le prochain), `dans 3 jours`, `dans 2 semaines` ;
   - **le type** : « avant le … » (échéance) ou « le … » (jour précis) ;
-  - **la catégorie**, devinée à partir des mots : Technique (plombier, frigo, hotte, panne…), Fournisseur, Administratif (banque, URSSAF, assurance, contrôle hygiène…), Équipe (planning, paie, congés…), Salle (réservation, groupe…), Autre.
 - Date sans année déjà passée cette année → l'année suivante.
 - Rappel par défaut : la veille pour « avant le », le jour même pour « le ».
 - Un toast confirme : « Noté · Rappeler le plombier · Avant le 23/03 · rappel la veille ». Tout est corrigible.
@@ -32,7 +31,7 @@ Le Pense-bête est le **carnet pro de la cuisine et du restaurant** : on note, *
   - **Plus tard** (bleu) ;
   - **Sans date** (gris).
 - Chaque ligne : **cercle à cocher = fait** (même geste que la mise en place), le texte, et dessous « Avant le 23/03 », « Demain », « En retard · le 18/12 »… Une flèche › ouvre le détail.
-- Détail : modifier le texte ; **Le / Avant le / Sans date** ; date au calendrier ; **Me le rappeler** : le jour même, la veille, 1 semaine avant ; catégorie ; **Visible par** : Moi / Toute l'équipe ; Supprimer (double toucher pour confirmer).
+- Détail : modifier le texte ; **Le / Avant le / Sans date** ; date au calendrier ; **Me le rappeler** : le jour même, la veille, 1 semaine avant ; **Visible par** : Moi / Toute l'équipe ; Supprimer (double toucher pour confirmer).
 - **Faits** : historique avec qui l'a fait et quand (« ✓ Martin · 19/12 22:10 ») ; toucher le cercle remet la tâche à faire.
 
 ## 4. Tableau de bord
@@ -50,15 +49,15 @@ Le Pense-bête est le **carnet pro de la cuisine et du restaurant** : on note, *
 
 ## 6. Données
 
-`pense_bete` : id, etablissement_id, texte, type (`le` / `avant` / `sans_date`), date, rappel (`jour` / `veille` / `semaine`), categorie, visibilite (`moi` / `equipe`), cree_par, cree_le, fait (bool), fait_par, fait_le.
+`pense_bete` : id, etablissement_id, texte, type (`le` / `avant` / `sans_date`), date, rappel (`jour` / `veille` / `semaine`), visibilite (`moi` / `equipe`), cree_par, cree_le, fait (bool), fait_par, fait_le.
 
 - `moi` : visible seulement par son auteur ; `equipe` : visible par toute la brigade, et chacun peut le cocher.
 
 ## 7. Critères d'acceptation V1
 
-- [ ] Ajouter un pense-bête à la voix et au clavier, avec date, type et catégorie compris automatiquement.
+- [ ] Ajouter un pense-bête à la voix et au clavier, avec date, type et type compris automatiquement.
 - [ ] Groupes En retard / Aujourd'hui / Bientôt / Plus tard / Sans date.
 - [ ] Cocher = fait, avec historique ; décocher possible.
-- [ ] Détail modifiable (texte, date, rappel, catégorie, visibilité), suppression.
+- [ ] Détail modifiable (texte, date, rappel, visibilité), suppression.
 - [ ] Carte « À ne pas oublier » sur le tableau de bord.
 - [ ] DA identique aux autres rubriques.
