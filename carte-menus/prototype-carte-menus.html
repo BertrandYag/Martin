@@ -201,7 +201,7 @@
   <div class="datebar">
     <button class="nav" id="prev" onclick="shiftCarte(1)" aria-label="Carte précédente"><svg class="icon"><use href="#i-left"/></svg></button>
     <div class="center">
-      <div class="dtitle"><span id="ctitle">Semaine du 21 déc.</span><svg class="icon"><use href="#i-cal"/></svg></div>
+      <div class="dtitle"><span id="ctitle">Du 21 au 26 déc.</span><svg class="icon"><use href="#i-cal"/></svg></div>
       <div class="dsub" id="csub">En cours</div>
     </div>
     <button class="nav" id="next" onclick="shiftCarte(-1)" aria-label="Carte suivante"><svg class="icon"><use href="#i-right"/></svg></button>
@@ -298,7 +298,7 @@ function d(section,nom,desc,prix,all,src,ok,by){return {section,nom,desc,prix,al
 
 // index 0 = carte en cours, puis archives de la plus récente à la plus ancienne
 const CARTES = [
-  {titre:'Semaine du 21 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'plat',
+  {titre:'Du 21 au 26 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'plat',
    formules:[['Entrée + Plat + Dessert','32 €'],['Entrée + Plat ou Plat + Dessert','26 €']],
    plats:[
     d('Entrées','Velouté de potimarron','noisettes torréfiées, crème crue','9 €',['lait','coque'],'fiche',true),
@@ -309,7 +309,7 @@ const CARTES = [
     d('Desserts','Tarte fine aux pommes','glace vanille','8 €',['gluten','lait','oeufs'],'fiche',true),
     d('Desserts','Clémentine & marron','meringue, crème montée','9 €',['oeufs','lait'],'fiche',true)
    ]},
-  {titre:'Semaine du 14 déc.', periode:'Du lundi 14 au samedi 19 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'both',
+  {titre:'Du 14 au 19 déc.', periode:'Du lundi 14 au samedi 19 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'both',
    formules:[['Entrée + Plat + Dessert','31 €'],['Entrée + Plat ou Plat + Dessert','25 €']],
    plats:[
     d('Entrées','Velouté de châtaigne','lard fumé','9 €',['lait','celeri'],'fiche',true),
@@ -318,39 +318,39 @@ const CARTES = [
     d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
     d('Desserts','Riz au lait','caramel au beurre salé','8 €',['lait'],'fiche',true)
    ]},
-  {titre:'Menu groupe TLB · 12 déc.', periode:'Samedi 12 décembre, 40 couverts', type:'Menu événement', mois:'Décembre 2026', prix:'menu',
+  {titre:'Le 12 déc. · Menu groupe TLB', periode:'Samedi 12 décembre, 40 couverts', type:'Menu événement', mois:'Décembre 2026', prix:'menu',
    formules:[['Menu complet','48 €']],
    plats:[
     d('Entrées','Saint-Jacques snackées','beurre d\'agrumes','',['mollusques','lait'],'fiche',true),
     d('Plats','Suprême de volaille','jus corsé, gratin dauphinois','',['lait','sulfites'],'fiche',true),
     d('Desserts','Bûche chocolat-noisette','','',['lait','oeufs','coque','gluten'],'fiche',true)
    ]},
-  {titre:'Semaine du 7 déc.', periode:'Du lundi 7 au samedi 12 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'plat', formules:[],
+  {titre:'Du 7 au 12 déc.', periode:'Du lundi 7 au samedi 12 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'plat', formules:[],
    plats:[
     d('Entrées','Poireaux vinaigrette','œuf mimosa','8 €',['oeufs','moutarde'],'fiche',true),
     d('Plats','Saucisse de Toulouse','lentilles du Puy','19 €',['sulfites','celeri'],'fiche',true),
     d('Desserts','Mousse au chocolat','','7 €',['oeufs','lait'],'fiche',true)
    ]},
-  {titre:'Semaine du 23 nov.', periode:'Du lundi 23 au samedi 28 novembre', type:'Carte de la semaine', mois:'Novembre 2026', prix:'plat', formules:[],
+  {titre:'Du 23 au 28 nov.', periode:'Du lundi 23 au samedi 28 novembre', type:'Carte de la semaine', mois:'Novembre 2026', prix:'plat', formules:[],
    plats:[
     d('Entrées','Céleri rémoulade','pomme verte','8 €',['celeri','oeufs','moutarde'],'fiche',true),
     d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
     d('Desserts','Poire pochée','sabayon','8 €',['oeufs','sulfites'],'fiche',true)
    ]},
-  {titre:'Menu du jour · 18 nov.', periode:'Mercredi 18 novembre, midi', type:'Menu du jour', mois:'Novembre 2026', prix:'menu',
+  {titre:'Le 18 nov. · Menu du jour', periode:'Mercredi 18 novembre, midi', type:'Menu du jour', mois:'Novembre 2026', prix:'menu',
    formules:[['Entrée + Plat + Dessert','19,50 €']],
    plats:[
     d('Entrées','Soupe de légumes','','',['celeri'],'fiche',true),
     d('Plats','Blanquette de veau','riz pilaf','',['lait','gluten','celeri'],'fiche',true),
     d('Desserts','Flan pâtissier','','',['lait','oeufs','gluten'],'fiche',true)
    ]},
-  {titre:'Semaine du 16 nov.', periode:'Du lundi 16 au samedi 21 novembre', type:'Carte de la semaine', mois:'Novembre 2026', prix:'plat', formules:[],
+  {titre:'Du 16 au 21 nov.', periode:'Du lundi 16 au samedi 21 novembre', type:'Carte de la semaine', mois:'Novembre 2026', prix:'plat', formules:[],
    plats:[
     d('Entrées','Œuf parfait','crème de champignons, croûtons','10 €',['oeufs','lait','gluten'],'fiche',true),
     d('Plats','Lieu jaune','beurre blanc, épinards','21 €',['poissons','lait','sulfites'],'fiche',true),
     d('Desserts','Tarte fine aux pommes','glace vanille','8 €',['gluten','lait','oeufs'],'fiche',true)
    ]},
-  {titre:'Semaine du 26 oct.', periode:'Du lundi 26 au samedi 31 octobre', type:'Carte de la semaine', mois:'Octobre 2026', prix:'plat', formules:[],
+  {titre:'Du 26 au 31 oct.', periode:'Du lundi 26 au samedi 31 octobre', type:'Carte de la semaine', mois:'Octobre 2026', prix:'plat', formules:[],
    plats:[
     d('Entrées','Velouté de potimarron','noisettes torréfiées, crème crue','9 €',['lait','coque'],'fiche',true),
     d('Plats','Canard rôti','figues, jus au porto','23 €',['sulfites'],'fiche',true),
@@ -364,6 +364,9 @@ CARTES.forEach(c=>{
     c.sections=names.map(n=>({n,choix:c.type==='Menu événement'?'impose':'choix'}));
   }
   c.rythme = c.type==='Menu du jour'?'Jour':c.type==='Menu événement'?'Événement':'Semaine';
+});
+Object.assign(CARTES[0],{rythme:'Date',du:'2026-12-21',au:'2026-12-26'});
+CARTES.forEach(c=>{
 });
 // exemple de liberté : la carte en cours a une section Fromage imposée et une formule avec supplément
 CARTES[0].sections.splice(2,0,{n:'Fromage',choix:'impose'});
@@ -644,6 +647,13 @@ function setDates(){
   c.du=du;c.au=au;
   const f=x=>new Date(x+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   if(du){c.periode = (au&&au!==du) ? 'Du '+f(du)+' au '+f(au) : 'Le '+f(du);}
+  const m=x=>new Date(x+'T12:00'),mo=x=>m(x).toLocaleDateString('fr-FR',{month:'short'});
+  if(du){
+    c.titre = (au&&au!==du)
+      ? 'Du '+m(du).getDate()+(mo(du)!==mo(au)?' '+mo(du):'')+' au '+m(au).getDate()+' '+mo(au)
+      : 'Le '+m(du).getDate()+' '+mo(du);
+    document.getElementById('ed-titre').value=c.titre;renderHeader();
+  }
 }
 function setPrix(k){
   carte().prix=k;

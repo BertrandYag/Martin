@@ -31,7 +31,7 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 | etablissement_id | uuid | une carte appartient à une cuisine |
 | type | texte libre | ex. « Carte », « Menu du jour », « Menu groupe », « Menu dégustation » |
 | rythme | enum | `date` (une date ou une période choisie au calendrier : du … au …), `service` (midi / soir), `jour`, `semaine`, `mois`, `saison`, `evenement`, `sans_date` |
-| titre | texte | ex. « Semaine du 21 déc. », « Menu groupe TLB · 12 déc. » |
+| titre | texte | rempli automatiquement à partir des dates : « Du 21 au 26 déc. », « Le 12 déc. » ; modifiable (« Le 12 déc. · Menu groupe TLB ») |
 | date_debut / date_fin | date, nullable | vides si rythme `sans_date` ; `service` : date + midi/soir |
 | sections | liste ordonnée {nom, ordre, choix_client, nb_a_choisir?} | **sections libres** créées, renommées, réordonnées, supprimées par le chef ; `choix_client` = `au_choix` (le client choisit parmi les plats) ou `impose` (plat unique servi à tous) ; `nb_a_choisir` optionnel (ex. « 2 entrées au choix parmi 4 ») |
 | mode_prix | enum | `plat`, `menu`, `les_deux`, `aucun` (voir § 6) |
