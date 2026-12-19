@@ -30,7 +30,7 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 | id | uuid | |
 | etablissement_id | uuid | une carte appartient à une cuisine |
 | type | texte libre | ex. « Carte », « Menu du jour », « Menu groupe », « Menu dégustation » |
-| rythme | enum | `service` (midi / soir), `jour`, `semaine`, `mois`, `saison`, `evenement`, `sans_date` |
+| rythme | enum | `date` (une date ou une période choisie au calendrier : du … au …), `service` (midi / soir), `jour`, `semaine`, `mois`, `saison`, `evenement`, `sans_date` |
 | titre | texte | ex. « Semaine du 21 déc. », « Menu groupe TLB · 12 déc. » |
 | date_debut / date_fin | date, nullable | vides si rythme `sans_date` ; `service` : date + midi/soir |
 | sections | liste ordonnée {nom, ordre, choix_client, nb_a_choisir?} | **sections libres** créées, renommées, réordonnées, supprimées par le chef ; `choix_client` = `au_choix` (le client choisit parmi les plats) ou `impose` (plat unique servi à tous) ; `nb_a_choisir` optionnel (ex. « 2 entrées au choix parmi 4 ») |
@@ -92,7 +92,7 @@ Une nouvelle rubrique **Carte & Menus** qui permet de :
 
 ## 6. Liberté du chef : rythme, composition, choix du client, prix
 
-**Rythme** : au service (midi / soir), au jour, à la semaine, au mois, à la saison, pour un événement, ou sans date (carte permanente). L'archivage suit le rythme choisi.
+**Rythme** : à une date précise ou une période choisie au calendrier (du … au …), au service (midi / soir), au jour, à la semaine, au mois, à la saison, pour un événement, ou sans date (carte permanente). L'archivage suit le rythme choisi.
 
 **Composition** : sections libres. Exemples à supporter : Entrées / Plats / Desserts ; Entrée / Plat / Fromage / Dessert ; « À partager », « Pour 2 », « Le marché du jour » ; menu dégustation en 6 temps imposés ; menu unique sans choix.
 
