@@ -278,6 +278,7 @@
       <button class="ed-add" onclick="addFormuleRow()">+ Ajouter une formule</button>
     </div>
     <button class="cta" onclick="closeSheet()">Valider</button>
+    <button class="cta ghost" style="color:var(--red)" onclick="resetCarte()">Vider la carte en cours</button>
   </div>
 </div>
 
@@ -368,10 +369,38 @@ CARTES.forEach(c=>{
 Object.assign(CARTES[0],{rythme:'Date',du:'2026-12-21',au:'2026-12-26'});
 CARTES.forEach(c=>{
 });
-// exemple de liberté : la carte en cours a une section Fromage imposée et une formule avec supplément
-CARTES[0].sections.splice(2,0,{n:'Fromage',choix:'impose'});
-CARTES[0].plats.splice(5,0,d('Fromage','Tomme de brebis affinée','confiture de cerises noires','7 €',['lait'],'fiche',true));
-CARTES[0].formules.push(['Supplément fromage dans la formule','+4 €']);
+// la carte en cours démarre vide : c'est celle du chef
+const STORE='balabala-carte-en-cours-v1';
+function blankCarte(){
+  return {titre:'Du 21 au 26 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte', mois:'Décembre 2026', prix:'plat',
+    rythme:'Date', du:'2026-12-21', au:'2026-12-26', formules:[], plats:[],
+    sections:[{n:'Entrées',choix:'choix'},{n:'Plats',choix:'choix'},{n:'Desserts',choix:'choix'}]};
+}
+CARTES[0]=blankCarte();
+try{const saved=JSON.parse(localStorage.getItem(STORE)||'null'); if(saved&&saved.plats){saved.plats.forEach(p=>p._open=false);CARTES[0]=saved;}}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(CARTES[0]));}catch(e){}}
+function resetCarte(){
+  if(!confirm('Vider la carte en cours ? Tous ses plats seront supprimés.')) return;
+  CARTES[0]=blankCarte();save();closeSheet();cur=0;render();toast('<b>Carte vide</b>');
+}
+/* suggestion d'allergènes à partir des mots du plat (à valider par le chef) */
+const KW=[
+ ['gluten',/farine|p[âa]te|pain|brioch|cro[ûu]t|tarte|biscuit|sabl[ée]|feuillet|bl[ée]|seigle|orge|chapelure|panure|panko|g[âa]teau|cr[êe]pe|gaufre|pithivier|quiche|tourte|cake|financier|madeleine|nouille|raviol|gnocchi|semoule|couscous|boulgour|seitan|bi[èe]re/],
+ ['crustaces',/crevette|homard|langoust|crabe|[ée]crevisse|gambas|tourteau|araign[ée]e/],
+ ['oeufs',/[œo]e?uf|mayo|meringu|sabayon|hollandaise|b[ée]arnaise|aïoli|aioli|mimosa|cr[èe]me br[ûu]l|flan|clafoutis|mousse au chocolat|g[ée]noise|brioch|p[âa]te fra[îi]che/],
+ ['poissons',/poisson|merlu|cabillaud|lieu|bar\b|dorade|daurade|saumon|thon|truite|sole|turbot|maquereau|sardine|anchois|hareng|s[ée]riole|lotte|rouget|colin|haddock|morue|brandade|bonite|[ée]glefin|esp[aa]don|sandre|brochet|anguille|caviar|bottarga|poutargue/],
+ ['arachides',/arachide|cacahu[èe]te|peanut/],
+ ['soja',/soja|tofu|miso|edamame|tamari|shoyu|tempeh/],
+ ['lait',/lait|beurre|cr[èe]me|fromage|comt[ée]|parmesan|ch[èe]vre|brebis|tomme|mozzarella|burrata|ricotta|mascarpone|yaourt|feta|roquefort|camembert|brie|reblochon|gruyère|emmental|b[ée]chamel|gratin|pur[ée]e|glace|chantilly|ganache|riz au lait|fondue/],
+ ['coque',/noisette|noix|amande|pistache|cajou|p[ée]can|macadamia|praliné|pralin|frangipane|nougat|gianduja|massepain/],
+ ['celeri',/c[ée]leri/],
+ ['moutarde',/moutard|vinaigrette|r[ée]moulade/],
+ ['sesame',/s[ée]same|tahin|tahini|houmous|hummus|gomasio/],
+ ['sulfites',/vin\b|vin rouge|vin blanc|vinaigre|porto|madère|mad[èe]re|champagne|cidre|cognac|armagnac|vermouth|fruits secs|abricot sec|raisin sec|verjus/],
+ ['lupin',/lupin/],
+ ['mollusques',/hu[îi]tre|moule|saint-jacques|st-jacques|coquille|calamar|calmar|seiche|encornet|poulpe|bulot|bigorneau|palourde|couteau|escargot|ormeau|praire|clam/]
+];
+function suggest(text){const t=text.toLowerCase();return KW.filter(([k,re])=>re.test(t)).map(([k])=>k);}
 let cur = 0;          // carte affichée
 let allergyFilter = null;
 let addSection = 'Plats';
@@ -386,6 +415,7 @@ function showMenu(){return ['menu','both'].includes(carte().prix) && carte().for
 
 function renderHeader(){
   const c = carte();
+  if(cur===0) save();
   document.getElementById('ctitle').textContent = c.titre;
   const sub = document.getElementById('csub');
   sub.textContent = cur===0 ? 'En cours' : 'Archivée · '+c.type;
@@ -427,8 +457,11 @@ function renderDishes(){
     list.forEach(([p,i])=>{ html += dishRow(p,i); });
   });
   document.getElementById('addinput').placeholder='Ajouter en '+addSection+'…';
+  if(!c.plats.length && editable()) html += '<div class="empty" style="display:block">Carte vide. Choisis une section, puis écris ou dicte ton premier plat.</div>';
   document.getElementById('dishes').innerHTML = html;
   renderWarn();
+  if(editable()) save();
+  document.getElementById('count').textContent = c.plats.length;
 }
 
 function dishRow(p,i){
@@ -452,9 +485,32 @@ function dishRow(p,i){
       (showPrice() && p.prix ? '<div class="price">'+esc(p.prix)+'</div>' : '')+
       '<button class="chev" onclick="toggleOpen('+i+')" aria-label="Détails"><svg class="icon"><use href="#i-right"/></svg></button>'+
     '</div>'+
-    '<div class="det">'+(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')+
-      '<div class="meta'+(p.ok?'':' todo')+'">'+allTxt+'</div>'+by+editLink+toggles+'</div>'+
+    (editable()
+      ? '<div class="det">'+
+          '<div class="ed-row" style="margin-top:4px"><input class="ed-in" placeholder="Nom du plat" value="'+esc(p.nom)+'" oninput="editField('+i+',\'nom\',this.value)" onchange="resuggest('+i+')"></div>'+
+          '<div class="ed-row"><input class="ed-in" placeholder="Description (facultatif)" value="'+esc(p.desc)+'" oninput="editField('+i+',\'desc\',this.value)" onchange="resuggest('+i+')"><input class="ed-in small" placeholder="Prix" value="'+esc(p.prix)+'" oninput="editField('+i+',\'prix\',this.value)"></div>'+
+          '<div class="meta'+(p.ok?'':' todo')+'">'+allTxt+'</div>'+by+editLink+toggles+
+          '<div class="ed-row" style="margin-top:10px"><select class="ed-in" onchange="moveDish('+i+',this.value)">'+carte().sections.map(x=>'<option'+(x.n===p.section?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select><button class="ed-tg" style="color:var(--red)" onclick="deleteDish('+i+')">Supprimer</button></div>'+
+        '</div>'
+      : '<div class="det">'+(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')+'<div class="meta">'+allTxt+'</div>'+by+'</div>')+
   '</div>';
+}
+function editField(i,f,v){
+  const p=carte().plats[i]; p[f]=v; save();
+  const row=document.getElementById('row-'+i);
+  if(f==='nom') row.querySelector('.name').textContent=v||'(sans nom)';
+  if(f==='prix'){const pr=row.querySelector('.price'); if(pr) pr.textContent=v; else if(showPrice()&&v) renderDishes();}
+}
+function resuggest(i){
+  const p=carte().plats[i]; if(p.ok) return;
+  const add=suggest(p.nom+' '+p.desc).filter(k=>!p.all.includes(k));
+  if(add.length){p.all=[...p.all,...add];renderDishes();}
+}
+function moveDish(i,sec){carte().plats[i].section=sec;renderDishes();}
+function deleteDish(i){
+  const p=carte().plats[i];
+  if(!confirm('Supprimer « '+p.nom+' » ?')) return;
+  carte().plats.splice(i,1);renderDishes();toast('<b>Plat supprimé</b>');
 }
 function toggleOpen(i){const p=carte().plats[i];p._open=!p._open;document.getElementById('row-'+i).classList.toggle('open',p._open);}
 
@@ -506,26 +562,38 @@ function addTyped(){
   const inp=document.getElementById('addinput');
   const v=inp.value.trim();
   if(!v){inp.focus();return;}
-  carte().plats.push(d(addSection,v,'','',[],'ia',false));
+  addDish(v);
   inp.value='';
-  renderDishes();
-  toast('<b>Ajouté en '+addSection+'</b><br>Pensez à indiquer les allergènes puis à valider.');
 }
 
 /* dictée simulée */
+function addDish(name){
+  const p=d(addSection,name,'','',suggest(name),'ia',false);
+  p._open=true;
+  carte().plats.push(p);
+  renderDishes();
+  const i=carte().plats.length-1;
+  const row=document.getElementById('row-'+i); if(row) row.scrollIntoView({behavior:'smooth',block:'center'});
+}
+let rec=null;
 function dictate(){
   const mic=document.getElementById('mic');
-  if(mic.classList.contains('listening')) return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('<b>Dictée indisponible dans ce navigateur</b><br>Utilise le micro du clavier dans le champ « Ajouter ».');document.getElementById('addinput').focus();return;}
+  if(rec){rec.stop();return;}
+  rec=new SR(); rec.lang='fr-FR'; rec.interimResults=false; rec.maxAlternatives=1;
   mic.classList.add('listening');
-  setTimeout(()=>{
-    mic.classList.remove('listening');
-    const ds=(carte().sections.find(x=>/dessert/i.test(x.n))||{n:addSection}).n;
-    if(!carte().sections.find(x=>x.n===ds)) carte().sections.push({n:ds,choix:'choix'});
-    carte().plats.push(d(ds,'Pain perdu brioché','caramel, glace vanille','8 €',['gluten','lait','oeufs'],'ia',false));
-    renderDishes();
-    toast('🎤 <b>« Ajoute en dessert : pain perdu brioché, caramel, glace vanille, 8 euros »</b><br>Allergènes suggérés : Gluten, Lait, Œufs. À valider.');
-    const s=document.getElementById('scroll');s.scrollTo({top:s.scrollHeight,behavior:'smooth'});
-  },1700);
+  rec.onresult=e=>{
+    let t=e.results[0][0].transcript.trim();
+    // « en dessert : … » → choisit la section si elle existe
+    const m=t.match(/^(?:ajoute(?:r)?\s+)?(?:en|dans(?: les)?)\s+([a-zàâéèêëîïôûüç\- ]+?)\s*[:,]\s*(.+)$/i);
+    if(m){const sec=carte().sections.find(x=>x.n.toLowerCase().startsWith(m[1].toLowerCase().replace(/s$/,'')));if(sec){addSection=sec.n;t=m[2];}}
+    t=t.charAt(0).toUpperCase()+t.slice(1);
+    addDish(t);
+  };
+  rec.onerror=e=>{toast('<b>Micro non disponible</b><br>Autorise le micro, ou utilise celui du clavier.');};
+  rec.onend=()=>{mic.classList.remove('listening');rec=null;};
+  try{rec.start();}catch(e){mic.classList.remove('listening');rec=null;}
 }
 
 /* envoi */
@@ -576,6 +644,7 @@ function duplicateCurrent(){
   CARTES[0].formules=src.formules.map(f=>[...f]);
   CARTES[0].prix=src.prix;
   CARTES[0].sections=src.sections.map(x=>({...x}));
+  save();
   cur=0;allergyFilter=null;showView('carte');render();
   toast('<b>Carte reprise</b><br>« '+esc(src.titre)+' » copiée dans la carte en cours. Modifiez ce qui change.');
 }
@@ -655,6 +724,7 @@ function setDates(){
     document.getElementById('ed-titre').value=c.titre;renderHeader();
   }
 }
+function setPrixSave(){save();}
 function setPrix(k){
   carte().prix=k;
   if((k==='menu'||k==='both')&&!carte().formules.length) carte().formules=[['Entrée + Plat + Dessert','32 €']];
