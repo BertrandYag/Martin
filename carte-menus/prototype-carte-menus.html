@@ -156,6 +156,7 @@
   .toast b{font-weight:700;}
   .hidden{display:none !important;}
   .section{cursor:pointer;}
+  .section .cnt{font-weight:500;color:var(--muted);}
   .section .tag{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--card);border:1.5px solid var(--line);border-radius:9px;padding:2px 8px;}
   .section.target{color:var(--ink);}
   .ed-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
@@ -456,7 +457,7 @@ function renderDishes(){
     const sec=s.n;
     const list = c.plats.map((p,i)=>[p,i]).filter(([p])=>p.section===sec);
     const tag = s.choix==='impose' ? 'imposé' : 'au choix';
-    html += '<div class="section'+(editable()&&sec===addSection?' target':'')+'" onclick="pickSection('+si+')"><span class="dot" style="background:'+secColor(si)+'"></span>'+esc(sec)+' '+list.length+' <span class="tag">'+tag+'</span></div>';
+    html += '<div class="section'+(editable()&&sec===addSection?' target':'')+'" onclick="pickSection('+si+')"><span class="dot" style="background:'+secColor(si)+'"></span>'+esc(sec)+' <span class="cnt">('+list.length+')</span> <span class="tag">'+tag+'</span></div>';
     list.forEach(([p,i])=>{ html += dishRow(p,i); });
   });
   document.getElementById('addinput').placeholder='Ajouter en '+addSection+'…';
