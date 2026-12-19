@@ -1,0 +1,138 @@
+# Rubrique « Carte & Menus » — spec fonctionnelle
+
+> Demande de Martin, décembre 2026. Prototype cliquable dans ce dossier : `prototype-carte-menus.html`. Il reprend la DA actuelle de l'appli (Poppins, fond gris clair, pilules vert foncé, cercles à cocher, barre micro + bouton « + » en bas) : à ouvrir sur téléphone ou dans un navigateur.
+
+## 1. Le problème
+
+À Panaille, la carte change chaque semaine. Aujourd'hui :
+- on tape la carte dans les notes de l'iPhone ;
+- on ajoute les allergènes à la main ;
+- on la copie-colle dans le groupe WhatsApp de l'équipe ;
+- rien n'est archivé, donc on ne retrouve pas ce qu'on a servi il y a un mois.
+
+## 2. L'objectif
+
+Une nouvelle rubrique **Carte & Menus** qui permet de :
+1. **créer** une carte ou un menu, à la voix ou au clavier ;
+2. **renseigner les allergènes** de chaque plat, validés par le chef ;
+3. **communiquer** la carte à la salle et à la cuisine (WhatsApp pour l'instant) ;
+4. **archiver** toutes les cartes et menus (jour, semaine, mois, événement) pour les retrouver et les réutiliser.
+
+## 3. Modèle de données
+
+**Carte**
+| Champ | Type | Notes |
+|---|---|---|
+| id | uuid | |
+| etablissement_id | uuid | une carte appartient à une cuisine |
+| type | enum | `carte_semaine`, `menu_jour`, `menu_evenement`, extensible |
+| titre | texte | ex. « Semaine du 21 déc. », « Menu groupe TLB · 12 déc. » |
+| date_debut / date_fin | date | `menu_jour` : début = fin |
+| mode_prix | enum | `plat`, `menu`, `les_deux`, `aucun` (voir § 6) |
+| formules | liste {libellé, prix} | ex. « Entrée + Plat + Dessert — 32 € » ; utilisé si mode `menu` ou `les_deux` |
+| statut | enum | `brouillon`, `envoyee`, `archivee` |
+| envoyee_le / envoyee_par | datetime / user | |
+| cree_par, cree_le, modifie_le | | |
+
+**Plat de la carte**
+| Champ | Type | Notes |
+|---|---|---|
+| id | uuid | |
+| carte_id | uuid | |
+| section | texte | Entrées / Plats / Desserts par défaut, sections libres possibles (Fromages, Pour 2…) |
+| ordre | int | |
+| nom | texte | |
+| description | texte | optionnel |
+| prix | décimal | optionnel |
+| recette_id | uuid, nullable | lien vers une fiche du module **Recettes** |
+| allergenes | liste d'enum | les 14 allergènes réglementaires (§ 5) |
+| source_allergenes | enum | `fiche_recette`, `ia`, `manuel` |
+| allergenes_valides | bool | |
+| valide_par / valide_le | user / datetime | traçabilité |
+
+## 4. Écrans (voir prototype)
+
+**En-tête** : identique aux autres rubriques (☰, titre « Carte & Menus », profil).
+
+**Barre de date** : flèches ‹ › pour passer d'une carte à la précédente ou la suivante, icône calendrier pour sauter à une date, sous-titre vert « En cours » ou gris « Archivée · type ». Le menu ⋮ ouvre les réglages de la carte (type, mode de prix, formules).
+
+**Pilules** : `Carte (n plats)` / `Archives (n)`.
+
+**Vue Carte**
+- Ligne « Allergie d'un client ? » : pilules des 14 allergènes. Si le serveur touche « Fruits à coque », les plats qui en contiennent passent en rouge (« Contient : Fruits à coque ») et les autres affichent « ✓ Sans fruits à coque ». C'est l'outil de la salle pendant le service.
+- Bloc **Formules** si le mode de prix l'affiche.
+- Plats groupés par section (pastille de couleur + compteur, comme les postes de la mise en place).
+- Chaque plat : **cercle à gauche = allergènes validés par le chef** (même geste que cocher une tâche), nom, description, allergènes en gris, origine (« Fiche recette » ou « Validé · Martin »), prix à droite si le mode le prévoit.
+- Plat non validé : cercle orange, allergènes en orange, mention « Suggéré par l'IA · touchez le cercle pour valider » et lien « Modifier les allergènes » (grille des 14 allergènes à cocher).
+- Bouton **Envoyer à l'équipe** en bas de liste.
+- Barre du bas comme partout : champ « Ajouter en Plats… », micro, « + ».
+
+**Vue Archives**
+- Recherche « Chercher un plat… » : filtre les cartes qui contiennent ce plat et affiche le plat trouvé en orange (« quand est-ce qu'on a fait la joue de bœuf ? »). Recherche insensible aux accents.
+- Liste groupée par mois, avec type, nombre de plats et bouton **Reprendre**.
+- Toucher une carte l'ouvre en lecture seule ; bouton « Reprendre cette carte » pour la copier dans la carte en cours.
+
+## 5. Allergènes — règles
+
+- La liste est fixe : les 14 allergènes réglementaires (Gluten, Crustacés, Œufs, Poissons, Arachides, Soja, Lait, Fruits à coque, Céleri, Moutarde, Sésame, Sulfites, Lupin, Mollusques).
+- **Ordre de priorité** pour remplir les allergènes d'un plat :
+  1. le plat est relié à une fiche **Recettes** → on reprend les allergènes de la fiche, déjà validés (`source = fiche_recette`) ;
+  2. sinon, l'IA propose des allergènes à partir du nom, de la description et des ingrédients dictés (`source = ia`, `allergenes_valides = false`) ;
+  3. le chef peut toujours corriger à la main (`source = manuel`).
+- **Toute modification remet `allergenes_valides` à false.**
+- **On ne peut pas envoyer une carte qui contient un plat non validé** : le bouton Envoyer affiche « n plats à valider » et fait défiler jusqu'au premier.
+- L'IA ne valide jamais seule : c'est le restaurant qui est responsable de l'information allergènes donnée au client. On garde `valide_par` / `valide_le`.
+- Si l'IA rapproche un plat dicté d'une fiche recette existante (même nom ou presque), proposer « Relier à la fiche “Joue de bœuf braisée” ? ».
+
+## 6. Prix — liberté du chef
+
+Rien n'est imposé. Réglage par carte, dans le menu ⋮ :
+- `plat` : prix affiché à côté de chaque plat ;
+- `menu` : seulement les formules (« Entrée + Plat + Dessert 32 € ») ;
+- `les_deux` ;
+- `aucun` : pas de prix (utile pour un menu groupe déjà vendu).
+
+Le dernier mode choisi devient la valeur par défaut de la cuisine pour la carte suivante.
+
+## 7. Saisie à la voix
+
+Le chef dicte, l'IA structure. Exemples à gérer :
+- « Carte de la semaine du 21 décembre. Entrées : velouté de potimarron noisettes, 9 euros ; œuf parfait champignons, 10 euros. Plats : … Formule entrée plat dessert 32 euros. » → crée la carte complète ;
+- « Ajoute en dessert : pain perdu brioché, caramel, glace vanille, 8 euros » → ajoute un plat ;
+- « Menu du jour : soupe de légumes, blanquette, flan, 19,50 » → crée un menu du jour.
+
+Après chaque dictée : récapitulatif à l'écran, plats ajoutés en état « à valider ». Même moteur que la dictée des autres modules.
+
+## 8. Envoi à l'équipe
+
+La salle n'a pas de compte BalaBala pour l'instant.
+
+**V1 (à faire maintenant)** — bouton « Envoyer à l'équipe » qui ouvre une feuille avec :
+- l'aperçu du message, formaté pour WhatsApp (gras `*…*`, italique `_…_`, une ligne ⚠️ allergènes sous chaque plat) ;
+- **Partager sur WhatsApp** : feuille de partage native du téléphone, ou lien `https://wa.me/?text=…`. L'utilisateur choisit le groupe ;
+- **Copier le texte** ;
+- **PDF salle** : la carte + un tableau plats × 14 allergènes, à imprimer ou à afficher en salle.
+
+Après l'envoi : statut `envoyee`, date et auteur enregistrés.
+
+**V2 (à étudier)** — connecter le groupe WhatsApp de l'équipe pour envoyer en un geste, comme les commandes fournisseurs. À vérifier côté technique : ce que permet l'API WhatsApp Business pour les groupes (numéro professionnel, conditions et coût par message). Si ce n'est pas faisable simplement, on garde la V1.
+
+**V3 (plus tard)** — comptes « salle » en lecture seule : la carte en cours et le filtre allergie directement dans l'appli, avec une notification à chaque nouvelle carte.
+
+## 9. Archivage
+
+- Une carte passe en `archivee` automatiquement quand sa `date_fin` est dépassée, ou quand une nouvelle carte du même type est envoyée.
+- Les cartes archivées sont en lecture seule. On ne supprime rien par défaut : c'est l'historique de la cuisine.
+- **Reprendre** copie tous les plats, prix, formules et allergènes dans une nouvelle carte en brouillon. Les allergènes restent validés seulement s'ils viennent d'une fiche recette ; sinon ils repassent « à valider ».
+- Plus tard : statistiques (plats les plus servis, saisonnalité) et lien avec le calendrier des produits de saison et le food cost du module Factures.
+
+## 10. Critères d'acceptation V1
+
+- [ ] Créer une carte au clavier et à la voix, avec sections, plats, prix et formules.
+- [ ] Choisir le mode de prix (plat / menu / les deux / aucun) par carte.
+- [ ] Les allergènes viennent de la fiche recette si le plat y est relié, sinon ils sont suggérés puis validés d'un geste.
+- [ ] Impossible d'envoyer tant qu'un plat n'est pas validé.
+- [ ] Filtre « allergie client » fonctionnel sur la carte en cours et sur les archives.
+- [ ] Envoi : partage WhatsApp, copie du texte et PDF salle.
+- [ ] Navigation ‹ › entre les cartes, archives groupées par mois, recherche par plat, bouton Reprendre.
+- [ ] DA identique aux autres rubriques (Poppins, pilules, cercles, barre du bas).

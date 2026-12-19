@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BalaBala — Carte &amp; Menus (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f3f8;
+    --card:#ffffff;
+    --ink:#1b1b1f;
+    --muted:#9b9aa3;
+    --line:#e3e2ea;
+    --green:#234a2e;      /* pilule active, bouton + */
+    --green-ok:#7cc08a;   /* cercle coché */
+    --green-txt:#6dbb7b;  /* « Aujourd'hui » */
+    --green-dark-txt:#4e7a59;
+    --mic-bg:#e5f2e6;
+    --mic:#4fa05f;
+    --orange:#ef6c00;
+    --red:#c0392b;
+    --red-bg:#fdecea;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Poppins',system-ui,sans-serif;color:var(--ink);background:#dcdbe3;min-height:100vh;display:flex;justify-content:center;align-items:center;}
+  button{font-family:inherit;}
+  .icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+  /* cadre téléphone sur ordinateur, plein écran sur mobile */
+  .phone{width:390px;height:844px;max-height:96vh;background:var(--bg);border-radius:44px;border:10px solid #111;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 70px -25px rgba(0,0,0,.45);}
+  @media (max-width:500px){
+    body{background:var(--bg);display:block;}
+    .phone{width:100%;height:100vh;height:100dvh;max-height:none;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ---------- EN-TÊTE ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:22px 18px 6px;}
+  .top button{background:none;border:none;padding:4px;color:var(--ink);cursor:pointer;}
+  .top h1{font-size:27px;font-weight:700;margin:0;letter-spacing:-.01em;}
+  .datebar{display:flex;align-items:center;padding:8px 10px 12px;border-bottom:1px solid var(--line);}
+  .datebar .nav{background:none;border:none;color:var(--ink);padding:6px;cursor:pointer;}
+  .datebar .nav:disabled{opacity:.25;cursor:default;}
+  .datebar .nav .icon{width:20px;height:20px;stroke-width:2.4;}
+  .datebar .center{flex:1;text-align:center;}
+  .datebar .dtitle{font-size:19px;font-weight:700;display:inline-flex;align-items:center;gap:8px;}
+  .datebar .dtitle .icon{width:18px;height:18px;color:var(--muted);stroke-width:1.8;}
+  .datebar .dsub{font-size:13.5px;font-weight:600;color:var(--green-txt);margin-top:1px;}
+  .datebar .dsub.arch{color:var(--muted);}
+
+  /* ---------- CONTENU ---------- */
+  .scroll{flex:1;overflow-y:auto;padding:14px 14px 110px;}
+  .scroll::-webkit-scrollbar{width:0;}
+  .pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;}
+  .pills::-webkit-scrollbar{display:none;}
+  .pill{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;padding:8px 16px;border-radius:13px;cursor:pointer;white-space:nowrap;}
+  .pill.big{font-size:16px;padding:10px 18px;border-radius:15px;}
+  .pill.active{background:var(--green);border-color:var(--green);color:#fff;}
+  .pill .dot{width:9px;height:9px;border-radius:50%;}
+  .pill.allergy.active{background:var(--red);border-color:var(--red);}
+  .hint{font-size:12.5px;font-weight:600;color:var(--muted);margin:2px 2px 8px;}
+
+  .section{font-size:15px;font-weight:700;color:var(--muted);margin:20px 4px 4px;display:flex;align-items:center;gap:8px;}
+  .section .dot{width:9px;height:9px;border-radius:50%;}
+
+  .row{display:flex;align-items:flex-start;gap:14px;padding:13px 4px;}
+  .circle{width:34px;height:34px;border-radius:50%;border:2.5px solid #c9c8d0;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:1px;padding:0;color:#fff;}
+  .circle .icon{width:17px;height:17px;stroke-width:2.6;opacity:0;}
+  .circle.on{background:var(--green-ok);border-color:var(--green-ok);}
+  .circle.on .icon{opacity:1;}
+  .circle.todo{border-color:var(--orange);}
+  .circle.locked{cursor:default;}
+  .txt{flex:1;min-width:0;}
+  .name{font-size:17px;font-weight:700;line-height:1.25;}
+  .desc{font-size:13.5px;font-weight:500;color:var(--muted);margin-top:1px;}
+  .meta{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:4px;}
+  .meta.todo{color:var(--orange);}
+  .by{font-size:13px;font-weight:600;color:var(--green-dark-txt);margin-top:3px;display:flex;align-items:center;gap:5px;}
+  .by .icon{width:14px;height:14px;stroke-width:2.4;}
+  .link{background:none;border:none;color:var(--green);font-size:13px;font-weight:700;padding:0;margin-top:5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+  .price{font-size:17px;font-weight:700;flex-shrink:0;margin-top:1px;}
+  .flag{display:none;font-size:13px;font-weight:700;margin-top:4px;}
+  .row.danger .name{color:var(--red);}
+  .row.danger .flag{display:block;color:var(--red);}
+  .row.safe .flag{display:block;color:var(--green-dark-txt);}
+  .row.danger{background:var(--red-bg);border-radius:16px;}
+  .toggles{display:none;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .row.editing .toggles{display:flex;}
+  .tg{font-size:12px;font-weight:600;padding:5px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;}
+  .tg.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+
+  .formules{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:4px 16px;margin:6px 0 4px;}
+  .formule{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:600;}
+  .formule:last-child{border-bottom:none;}
+  .formule b{font-size:17px;}
+
+  .divider{height:1.5px;background:var(--line);margin:18px 4px;}
+  .warn{display:none;align-items:center;gap:10px;background:#fff4e9;color:var(--orange);border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:600;margin-bottom:10px;}
+  .warn .icon{width:20px;height:20px;}
+  .cta{width:100%;background:var(--green);color:#fff;border:none;border-radius:18px;padding:16px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;}
+  .cta .icon{width:20px;height:20px;}
+  .cta.ghost{background:var(--card);color:var(--green);border:1.5px solid var(--line);margin-top:10px;}
+
+  /* archives */
+  .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:12px 18px;margin-bottom:6px;}
+  .search input{border:none;outline:none;background:none;font-family:inherit;font-size:15px;font-weight:500;flex:1;color:var(--ink);}
+  .search .icon{color:var(--muted);width:20px;height:20px;}
+  .arow{display:flex;align-items:center;gap:14px;padding:12px 4px;cursor:pointer;}
+  .aic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .aic .icon{width:17px;height:17px;}
+  .arow .hit{display:none;font-size:13px;font-weight:700;color:var(--orange);margin-top:2px;}
+  .arow.match .hit{display:block;}
+  .dup{background:none;border:1.5px solid var(--line);border-radius:11px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;flex-shrink:0;}
+  .empty{display:none;text-align:center;color:var(--muted);font-weight:600;font-size:14px;padding:24px 0;}
+
+  /* ---------- BARRE DU BAS ---------- */
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:14px 12px 22px;background:linear-gradient(to bottom,rgba(244,243,248,0),var(--bg) 28%);display:flex;align-items:center;gap:10px;}
+  .inputbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:14px 18px;}
+  .inputbox input{border:none;outline:none;background:none;font-family:inherit;font-size:15.5px;font-weight:500;flex:1;min-width:0;color:var(--ink);}
+  .inputbox input::placeholder{color:#b3b2ba;}
+  .inputbox .icon{color:var(--muted);width:22px;height:22px;}
+  .roundbtn{width:56px;height:56px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;position:relative;}
+  .roundbtn.mic{background:var(--mic-bg);color:var(--mic);}
+  .roundbtn.plus{background:var(--green);color:#fff;}
+  .roundbtn .icon{width:26px;height:26px;}
+  .roundbtn.listening::after{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--mic);animation:pulse 1.2s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(1);opacity:.7;}100%{transform:scale(1.7);opacity:0;}}
+
+  /* ---------- FEUILLE DU BAS ---------- */
+  .overlay{position:absolute;inset:0;background:rgba(20,20,25,.35);display:none;z-index:20;}
+  .overlay.open{display:block;}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px 26px;max-height:88%;overflow-y:auto;transform:translateY(100%);transition:transform .25s ease;z-index:21;}
+  .sheet.open{transform:translateY(0);}
+  .grab{width:42px;height:5px;border-radius:3px;background:#cfced6;margin:0 auto 14px;}
+  .sheet h2{font-size:21px;font-weight:700;margin:0 0 4px;}
+  .sheet .ssub{font-size:13.5px;font-weight:500;color:var(--muted);margin-bottom:14px;}
+  .wa{background:#dcf8c6;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;font-family:inherit;margin:0 0 14px;max-height:280px;overflow-y:auto;}
+  .sbtns{display:flex;flex-direction:column;gap:10px;}
+  .soon{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--line);font-size:13px;font-weight:600;color:var(--muted);}
+  .soon .icon{width:20px;height:20px;}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+
+  .toast{position:absolute;left:14px;right:14px;top:150px;background:var(--green);color:#fff;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:500;line-height:1.45;z-index:30;opacity:0;transform:translateY(-8px);transition:all .25s ease;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateY(0);}
+  .toast b{font-weight:700;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 5 8 12 15 19"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 5 16 12 9 19"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="9" y1="3" x2="9" y2="7"/><line x1="15" y1="3" x2="15" y2="7"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="17.5" x2="12" y2="21"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="7" y2="10"/><line x1="11" y1="10" x2="11" y2="10"/><line x1="15" y1="10" x2="15" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21 10 14 3 9.5z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="17" x2="12" y2="17"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><polyline points="14 3 14 8 19 8"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</svg>
+
+<div class="phone" id="phone">
+  <div class="top">
+    <button aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+    <h1>Carte &amp; Menus</h1>
+    <button aria-label="Profil"><svg class="icon"><use href="#i-user"/></svg></button>
+  </div>
+
+  <div class="datebar">
+    <button class="nav" id="prev" onclick="shiftCarte(1)" aria-label="Carte précédente"><svg class="icon"><use href="#i-left"/></svg></button>
+    <div class="center">
+      <div class="dtitle"><span id="ctitle">Semaine du 21 déc.</span><svg class="icon"><use href="#i-cal"/></svg></div>
+      <div class="dsub" id="csub">En cours</div>
+    </div>
+    <button class="nav" id="next" onclick="shiftCarte(-1)" aria-label="Carte suivante"><svg class="icon"><use href="#i-right"/></svg></button>
+    <button class="nav" onclick="openSheet('settings')" aria-label="Réglages"><svg class="icon"><use href="#i-dots"/></svg></button>
+  </div>
+
+  <div class="scroll" id="scroll">
+    <div class="pills">
+      <button class="pill big active" id="tab-carte" onclick="showView('carte')"><span>Carte (<span id="count">0</span>)</span></button>
+      <button class="pill big" id="tab-arch" onclick="showView('arch')"><span>Archives (<span id="acount">0</span>)</span></button>
+    </div>
+
+    <!-- VUE CARTE -->
+    <div id="view-carte">
+      <div class="hint">Allergie d'un client ? Touchez l'allergène</div>
+      <div class="pills" id="allergy-pills"></div>
+      <div id="formules"></div>
+      <div id="dishes"></div>
+      <div class="divider"></div>
+      <div class="warn" id="warn"><svg class="icon"><use href="#i-alert"/></svg><span id="warn-txt"></span></div>
+      <button class="cta" id="send-btn" onclick="trySend()"><svg class="icon"><use href="#i-send"/></svg><span>Envoyer à l'équipe</span></button>
+      <button class="cta ghost hidden" id="dup-btn" onclick="duplicateCurrent()"><svg class="icon"><use href="#i-copy"/></svg>Reprendre cette carte</button>
+    </div>
+
+    <!-- VUE ARCHIVES -->
+    <div id="view-arch" class="hidden">
+      <div class="search"><svg class="icon"><use href="#i-search"/></svg><input id="asearch" placeholder="Chercher un plat…" oninput="renderArchives()"></div>
+      <div id="arch-list"></div>
+      <div class="empty" id="arch-empty">Aucune carte avec ce plat.</div>
+    </div>
+  </div>
+
+  <div class="bottom" id="bottom">
+    <div class="inputbox"><input id="addinput" placeholder="Ajouter en Plats…" onkeydown="if(event.key==='Enter')addTyped()"><svg class="icon"><use href="#i-kbd"/></svg></div>
+    <button class="roundbtn mic" id="mic" onclick="dictate()" aria-label="Dicter"><svg class="icon"><use href="#i-mic"/></svg></button>
+    <button class="roundbtn plus" onclick="addTyped()" aria-label="Ajouter"><svg class="icon"><use href="#i-plus"/></svg></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="overlay" id="overlay" onclick="closeSheet()"></div>
+
+  <!-- FEUILLE : ENVOI -->
+  <div class="sheet" id="sheet-send">
+    <div class="grab"></div>
+    <h2>Envoyer à l'équipe</h2>
+    <div class="ssub">La salle et la cuisine reçoivent la carte avec les allergènes.</div>
+    <pre class="wa" id="wa-text"></pre>
+    <div class="sbtns">
+      <button class="cta" onclick="openWhatsApp()"><svg class="icon"><use href="#i-chat"/></svg>Partager sur WhatsApp</button>
+      <button class="cta ghost" style="margin-top:0" onclick="copyText()"><svg class="icon"><use href="#i-copy"/></svg>Copier le texte</button>
+      <button class="cta ghost" style="margin-top:0" onclick="pdfSalle()"><svg class="icon"><use href="#i-file"/></svg>PDF salle : carte + tableau allergènes</button>
+    </div>
+    <div class="soon"><svg class="icon"><use href="#i-link"/></svg><span>Bientôt : connecter le groupe WhatsApp de l'équipe pour envoyer en un geste, comme pour les fournisseurs.</span></div>
+  </div>
+
+  <!-- FEUILLE : RÉGLAGES DE LA CARTE -->
+  <div class="sheet" id="sheet-settings">
+    <div class="grab"></div>
+    <h2>Réglages de la carte</h2>
+    <div class="ssub">Chaque chef affiche les prix comme il veut.</div>
+    <div class="hint">Type</div>
+    <div class="seg" id="seg-type"></div>
+    <div class="hint">Prix</div>
+    <div class="seg" id="seg-prix"></div>
+    <button class="cta" onclick="closeSheet()">Valider</button>
+  </div>
+</div>
+
+<script>
+/* ---------- DONNÉES ---------- */
+const ALL = [
+  ['gluten','Gluten'],['crustaces','Crustacés'],['oeufs','Œufs'],['poissons','Poissons'],
+  ['arachides','Arachides'],['soja','Soja'],['lait','Lait'],['coque','Fruits à coque'],
+  ['celeri','Céleri'],['moutarde','Moutarde'],['sesame','Sésame'],['sulfites','Sulfites'],
+  ['lupin','Lupin'],['mollusques','Mollusques']
+];
+const AN = Object.fromEntries(ALL);
+const SECTION_COLORS = {'Entrées':'#6a1b9a','Plats':'#ef6c00','Desserts':'#1976d2'};
+const TYPES = ['Carte de la semaine','Menu du jour','Menu événement'];
+const PRIX = [['plat','Prix par plat'],['menu','Prix du menu'],['both','Les deux'],['none','Sans prix']];
+
+function d(section,nom,desc,prix,all,src,ok,by){return {section,nom,desc,prix,all,src,ok,by:by||'Martin'};}
+
+// index 0 = carte en cours, puis archives de la plus récente à la plus ancienne
+const CARTES = [
+  {titre:'Semaine du 21 déc.', periode:'Du lundi 21 au samedi 26 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'plat',
+   formules:[['Entrée + Plat + Dessert','32 €'],['Entrée + Plat ou Plat + Dessert','26 €']],
+   plats:[
+    d('Entrées','Velouté de potimarron','noisettes torréfiées, crème crue','9 €',['lait','coque'],'fiche',true),
+    d('Entrées','Œuf parfait','crème de champignons, croûtons','10 €',['oeufs','lait','gluten'],'fiche',true),
+    d('Entrées','Huîtres du Bassin','vinaigrette à l\'échalote','12 €',['mollusques','sulfites'],'ia',false),
+    d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
+    d('Plats','Merlu rôti','beurre blanc, poireaux fondants','21 €',['poissons','lait','sulfites'],'ia',false),
+    d('Desserts','Tarte fine aux pommes','glace vanille','8 €',['gluten','lait','oeufs'],'fiche',true),
+    d('Desserts','Clémentine & marron','meringue, crème montée','9 €',['oeufs','lait'],'fiche',true)
+   ]},
+  {titre:'Semaine du 14 déc.', periode:'Du lundi 14 au samedi 19 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'both',
+   formules:[['Entrée + Plat + Dessert','31 €'],['Entrée + Plat ou Plat + Dessert','25 €']],
+   plats:[
+    d('Entrées','Velouté de châtaigne','lard fumé','9 €',['lait','celeri'],'fiche',true),
+    d('Entrées','Pâté en croûte maison','pickles d\'oignons','11 €',['gluten','oeufs','moutarde','sulfites'],'fiche',true),
+    d('Plats','Cabillaud nacré','choux, beurre noisette','22 €',['poissons','lait'],'fiche',true),
+    d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
+    d('Desserts','Riz au lait','caramel au beurre salé','8 €',['lait'],'fiche',true)
+   ]},
+  {titre:'Menu groupe TLB · 12 déc.', periode:'Samedi 12 décembre, 40 couverts', type:'Menu événement', mois:'Décembre 2026', prix:'menu',
+   formules:[['Menu complet','48 €']],
+   plats:[
+    d('Entrées','Saint-Jacques snackées','beurre d\'agrumes','',['mollusques','lait'],'fiche',true),
+    d('Plats','Suprême de volaille','jus corsé, gratin dauphinois','',['lait','sulfites'],'fiche',true),
+    d('Desserts','Bûche chocolat-noisette','','',['lait','oeufs','coque','gluten'],'fiche',true)
+   ]},
+  {titre:'Semaine du 7 déc.', periode:'Du lundi 7 au samedi 12 décembre', type:'Carte de la semaine', mois:'Décembre 2026', prix:'plat', formules:[],
+   plats:[
+    d('Entrées','Poireaux vinaigrette','œuf mimosa','8 €',['oeufs','moutarde'],'fiche',true),
+    d('Plats','Saucisse de Toulouse','lentilles du Puy','19 €',['sulfites','celeri'],'fiche',true),
+    d('Desserts','Mousse au chocolat','','7 €',['oeufs','lait'],'fiche',true)
+   ]},
+  {titre:'Semaine du 23 nov.', periode:'Du lundi 23 au samedi 28 novembre', type:'Carte de la semaine', mois:'Novembre 2026', prix:'plat', formules:[],
+   plats:[
+    d('Entrées','Céleri rémoulade','pomme verte','8 €',['celeri','oeufs','moutarde'],'fiche',true),
+    d('Plats','Joue de bœuf braisée','au vin rouge, purée de céleri','22 €',['lait','sulfites','celeri'],'fiche',true),
+    d('Desserts','Poire pochée','sabayon','8 €',['oeufs','sulfites'],'fiche',true)
+   ]},
+  {titre:'Menu du jour · 18 nov.', periode:'Mercredi 18 novembre, midi', type:'Menu du jour', mois:'Novembre 2026', prix:'menu',
+   formules:[['Entrée + Plat + Dessert','19,50 €']],
+   plats:[
+    d('Entrées','Soupe de légumes','','',['celeri'],'fiche',true),
+    d('Plats','Blanquette de veau','riz pilaf','',['lait','gluten','celeri'],'fiche',true),
+    d('Desserts','Flan pâtissier','','',['lait','oeufs','gluten'],'fiche',true)
+   ]},
+  {titre:'Semaine du 16 nov.', periode:'Du lundi 16 au samedi 21 novembre', type:'Carte de la semaine', mois:'Novembre 2026', prix:'plat', formules:[],
+   plats:[
+    d('Entrées','Œuf parfait','crème de champignons, croûtons','10 €',['oeufs','lait','gluten'],'fiche',true),
+    d('Plats','Lieu jaune','beurre blanc, épinards','21 €',['poissons','lait','sulfites'],'fiche',true),
+    d('Desserts','Tarte fine aux pommes','glace vanille','8 €',['gluten','lait','oeufs'],'fiche',true)
+   ]},
+  {titre:'Semaine du 26 oct.', periode:'Du lundi 26 au samedi 31 octobre', type:'Carte de la semaine', mois:'Octobre 2026', prix:'plat', formules:[],
+   plats:[
+    d('Entrées','Velouté de potimarron','noisettes torréfiées, crème crue','9 €',['lait','coque'],'fiche',true),
+    d('Plats','Canard rôti','figues, jus au porto','23 €',['sulfites'],'fiche',true),
+    d('Desserts','Crème brûlée','','7 €',['lait','oeufs'],'fiche',true)
+   ]}
+];
+
+let cur = 0;          // carte affichée
+let allergyFilter = null;
+let addSection = 'Plats';
+
+/* ---------- RENDU CARTE ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function carte(){return CARTES[cur];}
+function editable(){return cur===0;}
+function showPrice(){return ['plat','both'].includes(carte().prix);}
+function showMenu(){return ['menu','both'].includes(carte().prix) && carte().formules.length;}
+
+function renderHeader(){
+  const c = carte();
+  document.getElementById('ctitle').textContent = c.titre;
+  const sub = document.getElementById('csub');
+  sub.textContent = cur===0 ? 'En cours' : 'Archivée · '+c.type;
+  sub.classList.toggle('arch', cur!==0);
+  document.getElementById('prev').disabled = cur===CARTES.length-1;
+  document.getElementById('next').disabled = cur===0;
+  document.getElementById('count').textContent = c.plats.length;
+  document.getElementById('acount').textContent = CARTES.length-1;
+  document.getElementById('send-btn').classList.toggle('hidden', !editable());
+  document.getElementById('dup-btn').classList.toggle('hidden', editable());
+  document.getElementById('bottom').classList.toggle('hidden', !editable());
+}
+
+function renderAllergyPills(){
+  const box = document.getElementById('allergy-pills');
+  box.innerHTML = '<button class="pill allergy'+(allergyFilter?'':' active')+'" onclick="setAllergy(null)">Aucune</button>' +
+    ALL.map(([k,n])=>'<button class="pill allergy'+(allergyFilter===k?' active':'')+'" onclick="setAllergy(\''+k+'\')">'+n+'</button>').join('');
+}
+
+function renderDishes(){
+  const c = carte();
+  document.getElementById('formules').innerHTML = showMenu()
+    ? '<div class="section">Formules</div><div class="formules">'+c.formules.map(f=>'<div class="formule"><span>'+esc(f[0])+'</span><b>'+esc(f[1])+'</b></div>').join('')+'</div>'
+    : '';
+  let html = '';
+  ['Entrées','Plats','Desserts'].forEach(sec=>{
+    const list = c.plats.map((p,i)=>[p,i]).filter(([p])=>p.section===sec);
+    html += '<div class="section"><span class="dot" style="background:'+SECTION_COLORS[sec]+'"></span>'+sec+' '+list.length+'</div>';
+    list.forEach(([p,i])=>{ html += dishRow(p,i); });
+  });
+  document.getElementById('dishes').innerHTML = html;
+  renderWarn();
+}
+
+function dishRow(p,i){
+  const allTxt = p.all.length ? p.all.map(k=>AN[k]).join(' · ') : 'Aucun allergène';
+  let cls = 'row';
+  let flag = '';
+  if(allergyFilter){
+    if(p.all.includes(allergyFilter)){cls+=' danger'; flag='Contient : '+AN[allergyFilter];}
+    else {cls+=' safe'; flag='✓ Sans '+AN[allergyFilter].toLowerCase();}
+  }
+  const circleCls = 'circle'+(p.ok?' on':' todo')+(editable()?'':' locked');
+  const by = p.ok
+    ? '<div class="by"><svg class="icon"><use href="#i-check"/></svg>'+(p.src==='fiche'?'Fiche recette':'Validé · '+esc(p.by))+'</div>'
+    : '<div class="by" style="color:var(--orange)">Suggéré par l\'IA · touchez le cercle pour valider</div>';
+  const editLink = (editable() && !p.ok) ? '<button class="link" onclick="toggleEdit('+i+')">Modifier les allergènes</button>' : '';
+  const toggles = '<div class="toggles">'+ALL.map(([k,n])=>'<button class="tg'+(p.all.includes(k)?' on':'')+'" onclick="toggleAllergen('+i+',\''+k+'\')">'+n+'</button>').join('')+'</div>';
+  return '<div class="'+cls+'" id="row-'+i+'">'+
+    '<button class="'+circleCls+'" onclick="validate('+i+')" aria-label="Valider les allergènes"><svg class="icon"><use href="#i-check"/></svg></button>'+
+    '<div class="txt"><div class="name">'+esc(p.nom)+'</div>'+(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')+
+    '<div class="meta'+(p.ok?'':' todo')+'">'+allTxt+'</div>'+by+
+    '<div class="flag">'+flag+'</div>'+editLink+toggles+'</div>'+
+    (showPrice() && p.prix ? '<div class="price">'+esc(p.prix)+'</div>' : '')+
+  '</div>';
+}
+
+function renderWarn(){
+  const todo = carte().plats.filter(p=>!p.ok).length;
+  const w = document.getElementById('warn');
+  w.style.display = (editable() && todo) ? 'flex' : 'none';
+  document.getElementById('warn-txt').textContent = todo+' plat'+(todo>1?'s':'')+' : allergènes à valider avant l\'envoi';
+}
+
+function render(){renderHeader();renderAllergyPills();renderDishes();}
+
+/* ---------- ACTIONS ---------- */
+function validate(i){
+  if(!editable()) return;
+  const p = carte().plats[i];
+  p.ok = !p.ok;
+  if(p.ok){p.by='Martin';}
+  renderDishes();
+}
+function toggleEdit(i){document.getElementById('row-'+i).classList.toggle('editing');}
+function toggleAllergen(i,k){
+  const p = carte().plats[i];
+  p.all = p.all.includes(k) ? p.all.filter(x=>x!==k) : [...p.all,k];
+  p.ok = false; p.src='ia';
+  renderDishes();
+  document.getElementById('row-'+i).classList.add('editing');
+}
+function setAllergy(k){allergyFilter=k;renderAllergyPills();renderDishes();}
+function shiftCarte(dir){cur=Math.min(CARTES.length-1,Math.max(0,cur+dir));allergyFilter=null;showView('carte');render();document.getElementById('scroll').scrollTop=0;}
+
+function showView(v){
+  document.getElementById('view-carte').classList.toggle('hidden', v!=='carte');
+  document.getElementById('view-arch').classList.toggle('hidden', v!=='arch');
+  document.getElementById('tab-carte').classList.toggle('active', v==='carte');
+  document.getElementById('tab-arch').classList.toggle('active', v==='arch');
+  if(v==='arch'){renderArchives();document.getElementById('bottom').classList.add('hidden');}
+  else renderHeader();
+}
+
+function toast(html){
+  const t=document.getElementById('toast');t.innerHTML=html;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ajout au clavier */
+function addTyped(){
+  const inp=document.getElementById('addinput');
+  const v=inp.value.trim();
+  if(!v){inp.focus();return;}
+  carte().plats.push(d(addSection,v,'','',[],'ia',false));
+  inp.value='';
+  renderDishes();
+  toast('<b>Ajouté en '+addSection+'</b><br>Pensez à indiquer les allergènes puis à valider.');
+}
+
+/* dictée simulée */
+function dictate(){
+  const mic=document.getElementById('mic');
+  if(mic.classList.contains('listening')) return;
+  mic.classList.add('listening');
+  setTimeout(()=>{
+    mic.classList.remove('listening');
+    carte().plats.push(d('Desserts','Pain perdu brioché','caramel, glace vanille','8 €',['gluten','lait','oeufs'],'ia',false));
+    renderDishes();
+    toast('🎤 <b>« Ajoute en dessert : pain perdu brioché, caramel, glace vanille, 8 euros »</b><br>Allergènes suggérés : Gluten, Lait, Œufs. À valider.');
+    const s=document.getElementById('scroll');s.scrollTo({top:s.scrollHeight,behavior:'smooth'});
+  },1700);
+}
+
+/* envoi */
+function buildText(){
+  const c=carte();
+  let t='*'+c.type.toUpperCase()+'*\n_'+c.periode+'_\n';
+  ['Entrées','Plats','Desserts'].forEach(sec=>{
+    const list=c.plats.filter(p=>p.section===sec);
+    if(!list.length) return;
+    t+='\n*'+sec.toUpperCase()+'*\n';
+    list.forEach(p=>{
+      t+='• '+p.nom+(p.desc?', '+p.desc:'')+(showPrice()&&p.prix?' — '+p.prix:'')+'\n';
+      t+='   ⚠️ '+(p.all.length?p.all.map(k=>AN[k]).join(', '):'aucun allergène')+'\n';
+    });
+  });
+  if(showMenu()){
+    t+='\n*FORMULES*\n'+c.formules.map(f=>f[0]+' : '+f[1]).join('\n')+'\n';
+  }
+  t+='\n_Envoyé depuis BalaBala_';
+  return t;
+}
+function trySend(){
+  const todo=carte().plats.filter(p=>!p.ok).length;
+  if(todo){
+    toast('<b>'+todo+' plat'+(todo>1?'s':'')+' à valider</b><br>Le chef confirme les allergènes avant d\'envoyer la carte à la salle.');
+    const first=carte().plats.findIndex(p=>!p.ok);
+    document.getElementById('row-'+first).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  document.getElementById('wa-text').textContent=buildText();
+  openSheet('send');
+}
+function copyText(){
+  const txt=buildText();
+  try{navigator.clipboard.writeText(txt).then(()=>toast('<b>Texte copié</b><br>Collez-le dans le groupe WhatsApp de l\'équipe.'),()=>toast('<b>Copie impossible ici</b><br>Sélectionnez le texte à la main.'));}
+  catch(e){toast('<b>Copie impossible ici</b><br>Sélectionnez le texte à la main.');}
+}
+function openWhatsApp(){
+  window.open('https://wa.me/?text='+encodeURIComponent(buildText()),'_blank');
+}
+function pdfSalle(){toast('<b>PDF prêt</b><br>La carte et le tableau des 14 allergènes, à imprimer pour la salle.');}
+
+function duplicateCurrent(){
+  const src=carte();
+  CARTES[0].plats=src.plats.map(p=>({...p}));
+  CARTES[0].formules=src.formules.map(f=>[...f]);
+  CARTES[0].prix=src.prix;
+  cur=0;allergyFilter=null;showView('carte');render();
+  toast('<b>Carte reprise</b><br>« '+esc(src.titre)+' » copiée dans la carte en cours. Modifiez ce qui change.');
+}
+
+/* archives */
+function renderArchives(){
+  const q=document.getElementById('asearch').value.trim().toLowerCase();
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let html='',last='',n=0;
+  CARTES.forEach((c,i)=>{
+    if(i===0) return;
+    const hit=q?c.plats.find(p=>norm(p.nom+' '+p.desc).includes(norm(q))):null;
+    if(q&&!hit) return;
+    if(c.mois!==last){html+='<div class="section">'+c.mois+'</div>';last=c.mois;}
+    const col=c.type==='Menu événement'?'#ef6c00':c.type==='Menu du jour'?'#6a1b9a':'#234a2e';
+    html+='<div class="arow'+(hit?' match':'')+'" onclick="openArchive('+i+')">'+
+      '<div class="aic" style="background:'+col+'1a;color:'+col+'"><svg class="icon"><use href="#i-book"/></svg></div>'+
+      '<div class="txt"><div class="name" style="font-size:16px">'+esc(c.titre)+'</div>'+
+      '<div class="meta" style="margin-top:1px">'+esc(c.type)+' · '+c.plats.length+' plats</div>'+
+      (hit?'<div class="hit">'+esc(hit.nom)+'</div>':'')+'</div>'+
+      '<button class="dup" onclick="event.stopPropagation();cur='+i+';duplicateCurrent()">Reprendre</button></div>';
+    n++;
+  });
+  document.getElementById('arch-list').innerHTML=html;
+  document.getElementById('arch-empty').style.display=n?'none':'block';
+}
+function openArchive(i){cur=i;allergyFilter=null;showView('carte');render();document.getElementById('scroll').scrollTop=0;}
+
+/* feuilles */
+function openSheet(name){
+  if(name==='settings') renderSettings();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('sheet-'+name).classList.add('open');
+}
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('open');
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+}
+function renderSettings(){
+  const c=carte(), ro=!editable();
+  document.getElementById('seg-type').innerHTML=TYPES.map(t=>'<button class="pill'+(c.type===t?' active':'')+'" '+(ro?'disabled':'')+' onclick="carte().type=\''+t+'\';renderSettings();renderHeader()">'+t+'</button>').join('');
+  document.getElementById('seg-prix').innerHTML=PRIX.map(([k,n])=>'<button class="pill'+(c.prix===k?' active':'')+'" '+(ro?'disabled':'')+' onclick="setPrix(\''+k+'\')">'+n+'</button>').join('');
+}
+function setPrix(k){
+  carte().prix=k;
+  if((k==='menu'||k==='both')&&!carte().formules.length) carte().formules=[['Entrée + Plat + Dessert','32 €']];
+  renderSettings();renderDishes();
+}
+
+render();
+</script>
+</body>
+</html>
