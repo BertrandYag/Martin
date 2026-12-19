@@ -146,6 +146,18 @@
   .toast.show{opacity:1;transform:translateY(0);}
   .toast b{font-weight:700;}
   .hidden{display:none !important;}
+  .section{cursor:pointer;}
+  .section .tag{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--card);border:1.5px solid var(--line);border-radius:9px;padding:2px 8px;}
+  .section.target{color:var(--ink);}
+  .ed-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .ed-in{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:500;background:#fff;color:var(--ink);outline:none;}
+  .ed-in:focus{border-color:var(--green);}
+  .ed-in.small{flex:none;width:84px;}
+  .ed-tg{flex-shrink:0;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);}
+  .ed-tg.impose{background:var(--green);border-color:var(--green);color:#fff;}
+  .ed-x{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:none;background:#ebeaf0;color:var(--muted);font-size:18px;font-weight:600;cursor:pointer;line-height:1;}
+  .ed-add{background:none;border:1.5px dashed var(--line);border-radius:12px;padding:10px;width:100%;font-size:13.5px;font-weight:600;color:var(--green);cursor:pointer;margin-bottom:16px;}
+  .sheet .hint{margin-top:4px;}
 </style>
 </head>
 <body>
@@ -241,11 +253,21 @@
   <div class="sheet" id="sheet-settings">
     <div class="grab"></div>
     <h2>Réglages de la carte</h2>
-    <div class="ssub">Chaque chef affiche les prix comme il veut.</div>
-    <div class="hint">Type</div>
-    <div class="seg" id="seg-type"></div>
+    <div class="ssub">Chaque chef compose sa carte comme il veut : rythme, sections, choix des clients, prix.</div>
+    <div class="hint">Nom de la carte</div>
+    <div class="ed-row"><input class="ed-in" id="ed-titre" oninput="carte().titre=this.value;renderHeader()"></div>
+    <div class="hint">Rythme</div>
+    <div class="seg" id="seg-rythme"></div>
+    <div class="hint">Sections et choix du client</div>
+    <div id="ed-sections"></div>
+    <button class="ed-add" onclick="addSectionRow()">+ Ajouter une section</button>
     <div class="hint">Prix</div>
     <div class="seg" id="seg-prix"></div>
+    <div id="ed-formules-wrap">
+      <div class="hint">Formules (libres : 2 temps, 3 temps, dégustation, supplément…)</div>
+      <div id="ed-formules"></div>
+      <button class="ed-add" onclick="addFormuleRow()">+ Ajouter une formule</button>
+    </div>
     <button class="cta" onclick="closeSheet()">Valider</button>
   </div>
 </div>
@@ -259,8 +281,8 @@ const ALL = [
   ['lupin','Lupin'],['mollusques','Mollusques']
 ];
 const AN = Object.fromEntries(ALL);
-const SECTION_COLORS = {'Entrées':'#6a1b9a','Plats':'#ef6c00','Desserts':'#1976d2'};
-const TYPES = ['Carte de la semaine','Menu du jour','Menu événement'];
+const COLORS = ['#6a1b9a','#ef6c00','#1976d2','#2e7d32','#c2185b','#00838f','#6d4c41'];
+const RYTHMES = ['Service','Jour','Semaine','Mois','Saison','Événement','Sans date'];
 const PRIX = [['plat','Prix par plat'],['menu','Prix du menu'],['both','Les deux'],['none','Sans prix']];
 
 function d(section,nom,desc,prix,all,src,ok,by){return {section,nom,desc,prix,all,src,ok,by:by||'Martin'};}
@@ -327,9 +349,21 @@ const CARTES = [
    ]}
 ];
 
+CARTES.forEach(c=>{
+  if(!c.sections){
+    const names=[];c.plats.forEach(p=>{if(!names.includes(p.section))names.push(p.section);});
+    c.sections=names.map(n=>({n,choix:c.type==='Menu événement'?'impose':'choix'}));
+  }
+  c.rythme = c.type==='Menu du jour'?'Jour':c.type==='Menu événement'?'Événement':'Semaine';
+});
+// exemple de liberté : la carte en cours a une section Fromage imposée et une formule avec supplément
+CARTES[0].sections.splice(2,0,{n:'Fromage',choix:'impose'});
+CARTES[0].plats.splice(5,0,d('Fromage','Tomme de brebis affinée','confiture de cerises noires','7 €',['lait'],'fiche',true));
+CARTES[0].formules.push(['Supplément fromage dans la formule','+4 €']);
 let cur = 0;          // carte affichée
 let allergyFilter = null;
 let addSection = 'Plats';
+function secColor(i){return COLORS[i%COLORS.length];}
 
 /* ---------- RENDU CARTE ---------- */
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -365,11 +399,15 @@ function renderDishes(){
     ? '<div class="section">Formules</div><div class="formules">'+c.formules.map(f=>'<div class="formule"><span>'+esc(f[0])+'</span><b>'+esc(f[1])+'</b></div>').join('')+'</div>'
     : '';
   let html = '';
-  ['Entrées','Plats','Desserts'].forEach(sec=>{
+  if(!c.sections.find(s=>s.n===addSection) && c.sections.length) addSection=c.sections[Math.min(1,c.sections.length-1)].n;
+  c.sections.forEach((s,si)=>{
+    const sec=s.n;
     const list = c.plats.map((p,i)=>[p,i]).filter(([p])=>p.section===sec);
-    html += '<div class="section"><span class="dot" style="background:'+SECTION_COLORS[sec]+'"></span>'+sec+' '+list.length+'</div>';
+    const tag = s.choix==='impose' ? 'imposé' : 'au choix';
+    html += '<div class="section'+(editable()&&sec===addSection?' target':'')+'" onclick="pickSection('+si+')"><span class="dot" style="background:'+secColor(si)+'"></span>'+esc(sec)+' '+list.length+' <span class="tag">'+tag+'</span></div>';
     list.forEach(([p,i])=>{ html += dishRow(p,i); });
   });
+  document.getElementById('addinput').placeholder='Ajouter en '+addSection+'…';
   document.getElementById('dishes').innerHTML = html;
   renderWarn();
 }
@@ -422,6 +460,7 @@ function toggleAllergen(i,k){
   renderDishes();
   document.getElementById('row-'+i).classList.add('editing');
 }
+function pickSection(si){if(!editable())return;addSection=carte().sections[si].n;renderDishes();document.getElementById('addinput').focus();}
 function setAllergy(k){allergyFilter=k;renderAllergyPills();renderDishes();}
 function shiftCarte(dir){cur=Math.min(CARTES.length-1,Math.max(0,cur+dir));allergyFilter=null;showView('carte');render();document.getElementById('scroll').scrollTop=0;}
 
@@ -457,7 +496,9 @@ function dictate(){
   mic.classList.add('listening');
   setTimeout(()=>{
     mic.classList.remove('listening');
-    carte().plats.push(d('Desserts','Pain perdu brioché','caramel, glace vanille','8 €',['gluten','lait','oeufs'],'ia',false));
+    const ds=(carte().sections.find(x=>/dessert/i.test(x.n))||{n:addSection}).n;
+    if(!carte().sections.find(x=>x.n===ds)) carte().sections.push({n:ds,choix:'choix'});
+    carte().plats.push(d(ds,'Pain perdu brioché','caramel, glace vanille','8 €',['gluten','lait','oeufs'],'ia',false));
     renderDishes();
     toast('🎤 <b>« Ajoute en dessert : pain perdu brioché, caramel, glace vanille, 8 euros »</b><br>Allergènes suggérés : Gluten, Lait, Œufs. À valider.');
     const s=document.getElementById('scroll');s.scrollTo({top:s.scrollHeight,behavior:'smooth'});
@@ -468,10 +509,11 @@ function dictate(){
 function buildText(){
   const c=carte();
   let t='*'+c.type.toUpperCase()+'*\n_'+c.periode+'_\n';
-  ['Entrées','Plats','Desserts'].forEach(sec=>{
+  c.sections.forEach(s=>{
+    const sec=s.n;
     const list=c.plats.filter(p=>p.section===sec);
     if(!list.length) return;
-    t+='\n*'+sec.toUpperCase()+'*\n';
+    t+='\n*'+sec.toUpperCase()+'*'+(list.length>1?(s.choix==='impose'?' (imposé)':' (au choix)'):'')+'\n';
     list.forEach(p=>{
       t+='• '+p.nom+(p.desc?', '+p.desc:'')+(showPrice()&&p.prix?' — '+p.prix:'')+'\n';
       t+='   ⚠️ '+(p.all.length?p.all.map(k=>AN[k]).join(', '):'aucun allergène')+'\n';
@@ -509,6 +551,7 @@ function duplicateCurrent(){
   CARTES[0].plats=src.plats.map(p=>({...p}));
   CARTES[0].formules=src.formules.map(f=>[...f]);
   CARTES[0].prix=src.prix;
+  CARTES[0].sections=src.sections.map(x=>({...x}));
   cur=0;allergyFilter=null;showView('carte');render();
   toast('<b>Carte reprise</b><br>« '+esc(src.titre)+' » copiée dans la carte en cours. Modifiez ce qui change.');
 }
@@ -549,9 +592,29 @@ function closeSheet(){
 }
 function renderSettings(){
   const c=carte(), ro=!editable();
-  document.getElementById('seg-type').innerHTML=TYPES.map(t=>'<button class="pill'+(c.type===t?' active':'')+'" '+(ro?'disabled':'')+' onclick="carte().type=\''+t+'\';renderSettings();renderHeader()">'+t+'</button>').join('');
+  const dis=ro?' disabled':'';
+  const ti=document.getElementById('ed-titre');ti.value=c.titre;ti.disabled=ro;
+  document.getElementById('seg-rythme').innerHTML=RYTHMES.map(t=>'<button class="pill'+(c.rythme===t?' active':'')+'"'+dis+' onclick="carte().rythme=\''+t+'\';renderSettings()">'+t+'</button>').join('');
+  document.getElementById('ed-sections').innerHTML=c.sections.map((s,i)=>'<div class="ed-row"><input class="ed-in" value="'+esc(s.n)+'"'+dis+' onchange="renameSection('+i+',this.value)"><button class="ed-tg'+(s.choix==='impose'?' impose':'')+'"'+dis+' onclick="toggleChoix('+i+')">'+(s.choix==='impose'?'Imposé':'Au choix')+'</button><button class="ed-x"'+dis+' onclick="removeSection('+i+')">×</button></div>').join('');
+  document.getElementById('ed-formules-wrap').style.display=(c.prix==='menu'||c.prix==='both')?'block':'none';
+  document.getElementById('ed-formules').innerHTML=c.formules.map((f,i)=>'<div class="ed-row"><input class="ed-in" value="'+esc(f[0])+'"'+dis+' oninput="carte().formules['+i+'][0]=this.value;renderDishes()"><input class="ed-in small" value="'+esc(f[1])+'"'+dis+' oninput="carte().formules['+i+'][1]=this.value;renderDishes()"><button class="ed-x"'+dis+' onclick="carte().formules.splice('+i+',1);renderSettings();renderDishes()">×</button></div>').join('');
   document.getElementById('seg-prix').innerHTML=PRIX.map(([k,n])=>'<button class="pill'+(c.prix===k?' active':'')+'" '+(ro?'disabled':'')+' onclick="setPrix(\''+k+'\')">'+n+'</button>').join('');
 }
+function renameSection(i,v){
+  v=v.trim();if(!v)return;
+  const c=carte(),old=c.sections[i].n;
+  c.sections[i].n=v;c.plats.forEach(p=>{if(p.section===old)p.section=v;});
+  if(addSection===old)addSection=v;
+  renderDishes();
+}
+function toggleChoix(i){const s=carte().sections[i];s.choix=s.choix==='impose'?'choix':'impose';renderSettings();renderDishes();}
+function removeSection(i){
+  const c=carte(),n=c.sections[i].n;
+  if(c.plats.some(p=>p.section===n)){toast('<b>Section non vide</b><br>Déplacez ou supprimez d\'abord ses plats.');return;}
+  c.sections.splice(i,1);renderSettings();renderDishes();
+}
+function addSectionRow(){carte().sections.push({n:'Nouvelle section',choix:'choix'});renderSettings();renderDishes();const ins=document.querySelectorAll('#ed-sections .ed-in');ins[ins.length-1].select();}
+function addFormuleRow(){carte().formules.push(['Nouvelle formule','']);renderSettings();renderDishes();}
 function setPrix(k){
   carte().prix=k;
   if((k==='menu'||k==='both')&&!carte().formules.length) carte().formules=[['Entrée + Plat + Dessert','32 €']];
